@@ -1,0 +1,42 @@
+{
+  "NAV": {
+    "HOME": "Home",
+    "EXPLORE": "Explore",
+    "LIBRARY": "Library",
+    "LESSONS": "Lessons",
+    "READING": "Reading",
+    "PROFILE": "Profile",
+    "SIGN_OUT": "Sign out"
+  },
+  "HEADER": {
+    "GREETING": "As-salamu alaykum 🌙"
+  },
+  "STATS": {
+    "STREAK_DAY": "day streak",
+    "CURRENT_STREAK": "Current Streak",
+    "DAYS": "days",
+    "TOTAL_XP": "Total XP",
+    "PTS": "pts",
+    "LESSONS_DONE": "Lessons Done",
+    "LESSONS": "lessons",
+    "WEEKLY_GOAL": "Weekly Goal"
+  },
+  "DASHBOARD": {
+    "CONTINUE_LEARNING": "Continue Learning",
+    "QAIDA": "Qaida",
+    "QAIDA_DESC": "Arabic Alphabet & Basics",
+    "TAJWEED": "Tajweed",
+    "TAJWEED_DESC": "Pronunciation Rules",
+    "TILAWAT": "Tilawat",
+    "TILAWAT_DESC": "Advanced Reading",
+    "RESUME": "Resume: Introduction to Tajweed",
+    "RESUME_SUB": "Tajweed · Lesson 1",
+    "AYAH_TITLE": "Ayah of the Day",
+    "AYAH_ARABIC": "وَمَن يَتَّقِ ٱللَّهَ يَجۡعَل لَّهُۥ مَخۡرَجًا",
+    "AYAH_TRANSLATION": "\"And whoever fears Allah — He will make for him a way out.\"",
+    "AYAH_SOURCE": "Surah At-Talaq · 65:2",
+    "WEEKLY_PROGRESS": "Weekly Progress",
+    "XP": "XP",
+    "GOAL": "Goal"
+  }
+}

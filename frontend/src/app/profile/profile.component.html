@@ -1,0 +1,201 @@
+<div class="profile-page">
+
+  <!-- ── Page Header ──────────────────────────────────────────────────────── -->
+  <div class="profile-header">
+    <div class="profile-header-inner">
+      <div class="avatar-ring">
+        <div class="avatar-circle">{{ avatarInitial() }}</div>
+      </div>
+
+      <div class="profile-identity">
+        <h1 class="profile-username">{{ auth.currentUser()?.username ?? 'Learner' }}</h1>
+        <p class="profile-email">{{ auth.currentUser()?.email }}</p>
+        <div class="profile-badges-row">
+          <span class="level-badge">{{ userLevel() }}</span>
+          @if (isPremium()) {
+            <span class="premium-badge">
+              <svg viewBox="0 0 16 16" fill="currentColor" width="12" height="12">
+                <path d="M8 1l2.2 4.4L15 6.3l-3.5 3.4.8 4.8L8 12.1l-4.3 2.4.8-4.8L1 6.3l4.8-.9z"/>
+              </svg>
+              Premium
+            </span>
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Body ─────────────────────────────────────────────────────────────── -->
+  <div class="profile-body">
+
+    @if (isLoading()) {
+      <div class="profile-loading">
+        <div class="skeleton skeleton--stats"></div>
+        <div class="skeleton skeleton--section"></div>
+        <div class="skeleton skeleton--section skeleton--section-sm"></div>
+      </div>
+    } @else {
+
+    <div class="profile-grid">
+
+      <!-- ── LEFT COLUMN ──────────────────────────────────────────────────── -->
+      <div class="profile-col-main">
+
+        <!-- Stats Row -->
+        <div class="stats-row">
+          <div class="stat-card">
+            <span class="stat-value">{{ completedLessonsCount() * 14 }}</span>
+            <span class="stat-label">Ayahs Read</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-value">{{ completedLessonsCount() * 12 }}m</span>
+            <span class="stat-label">Study Time</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-value">{{ earnedBadgesCount() }}</span>
+            <span class="stat-label">Badges</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-value">{{ currentStreak() }}</span>
+            <span class="stat-label">Day Streak</span>
+          </div>
+        </div>
+
+        <!-- Streak Banner -->
+        @if (currentStreak() > 0) {
+          <div class="streak-banner">
+            <span class="streak-flame">🔥</span>
+            <div class="streak-text">
+              <p class="streak-headline">{{ currentStreak() }}-Day Streak!</p>
+              <p class="streak-sub">Keep going — you're on a roll!</p>
+            </div>
+            <div class="streak-xp">+{{ currentStreak() * 10 }} XP</div>
+          </div>
+        }
+
+        <!-- Achievements -->
+        <div class="section-card">
+          <div class="section-header">
+            <h2 class="section-title">Achievements</h2>
+            <span class="section-meta">{{ earnedBadgesCount() }} / {{ badges().length }} earned</span>
+          </div>
+          <div class="badges-grid">
+            @for (badge of badges(); track badge.id) {
+              <div class="badge-item" [class.badge-item--locked]="!badge.earned" [title]="badge.condition">
+                <div class="badge-icon-wrap" [class.badge-icon-wrap--earned]="badge.earned">
+                  <span class="badge-icon">{{ badge.icon }}</span>
+                  @if (!badge.earned) {
+                    <span class="badge-lock">
+                      <svg viewBox="0 0 16 16" fill="currentColor" width="10" height="10">
+                        <path d="M11 7V5a3 3 0 0 0-6 0v2H4v7h8V7h-1zm-4-2a1 1 0 0 1 2 0v2H7V5z"/>
+                      </svg>
+                    </span>
+                  }
+                </div>
+                <span class="badge-label">{{ badge.label }}</span>
+              </div>
+            }
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ── RIGHT COLUMN ─────────────────────────────────────────────────── -->
+      <div class="profile-col-side">
+
+        <!-- XP Progress Card -->
+        <div class="xp-card section-card">
+          <div class="section-header">
+            <h2 class="section-title">XP Progress</h2>
+            <span class="xp-total">{{ totalXp() }} XP</span>
+          </div>
+          <div class="xp-bar-track">
+            <div class="xp-bar-fill" [style.width]="xpBarWidth()"></div>
+          </div>
+          <div class="xp-levels">
+            <span class="xp-level-label">Beginner (50)</span>
+            <span class="xp-level-label">Intermediate (200)</span>
+            <span class="xp-level-label">Advanced (500)</span>
+          </div>
+        </div>
+
+        <!-- Subscription Card -->
+        @if (isPremium()) {
+          <div class="subscription-card">
+            <div class="sub-header">
+              <svg viewBox="0 0 24 24" fill="currentColor" width="20" height="20">
+                <path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8l-6.2 3.2 1.2-6.8L2 9.3l6.9-1z"/>
+              </svg>
+              <h3 class="sub-title">{{ planName() }}</h3>
+            </div>
+            <p class="sub-renews">Renews {{ renewalDate() }}</p>
+            <div class="sub-features">
+              <div class="sub-feat">
+                <svg viewBox="0 0 16 16" fill="currentColor" width="14" height="14">
+                  <path d="M13 3L6 10.6 3 7.5 1.9 8.6l4.1 4.1 8-8z"/>
+                </svg>
+                <span>Unlimited lessons</span>
+              </div>
+              <div class="sub-feat">
+                <svg viewBox="0 0 16 16" fill="currentColor" width="14" height="14">
+                  <path d="M13 3L6 10.6 3 7.5 1.9 8.6l4.1 4.1 8-8z"/>
+                </svg>
+                <span>Full Tajweed library</span>
+              </div>
+              <div class="sub-feat">
+                <svg viewBox="0 0 16 16" fill="currentColor" width="14" height="14">
+                  <path d="M13 3L6 10.6 3 7.5 1.9 8.6l4.1 4.1 8-8z"/>
+                </svg>
+                <span>Audio recitations</span>
+              </div>
+              <div class="sub-feat">
+                <svg viewBox="0 0 16 16" fill="currentColor" width="14" height="14">
+                  <path d="M13 3L6 10.6 3 7.5 1.9 8.6l4.1 4.1 8-8z"/>
+                </svg>
+                <span>Progress analytics</span>
+              </div>
+            </div>
+            <button class="sub-manage-btn" type="button">Manage Subscription</button>
+          </div>
+        } @else {
+          <div class="upgrade-card">
+            <span class="upgrade-icon">✨</span>
+            <h3 class="upgrade-title">Unlock Premium</h3>
+            <p class="upgrade-desc">Access all Tajweed lessons, audio recitations, and detailed analytics.</p>
+            <button class="upgrade-btn" type="button">Upgrade Now</button>
+          </div>
+        }
+
+        <!-- Settings -->
+        <div class="section-card settings-card">
+          <h2 class="section-title">Settings</h2>
+          <div class="settings-list">
+            @for (item of settingsItems; track item.label) {
+              <button class="settings-item" type="button">
+                <span class="settings-icon">{{ item.icon }}</span>
+                <span class="settings-label">{{ item.label }}</span>
+                @if (item.detail) {
+                  <span class="settings-detail">{{ item.detail }}</span>
+                }
+                <svg class="settings-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <polyline points="9 18 15 12 9 6"/>
+                </svg>
+              </button>
+            }
+          </div>
+          <button class="logout-btn" type="button" (click)="logout()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+              <polyline points="16 17 21 12 16 7"/>
+              <line x1="21" y1="12" x2="9" y2="12"/>
+            </svg>
+            Sign Out
+          </button>
+        </div>
+
+      </div>
+    </div>
+    } <!-- end @else isLoading -->
+  </div>
+
+</div>

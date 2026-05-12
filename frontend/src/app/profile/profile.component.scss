@@ -1,0 +1,608 @@
+.profile-page {
+  min-height: 100vh;
+  background: var(--cream);
+}
+
+// ── Header ────────────────────────────────────────────────────────────────
+.profile-header {
+  background: linear-gradient(150deg, #004d33 0%, #006747 45%, #1a6b45 100%);
+  padding: 48px 40px 40px;
+
+  &::before {
+    content: 'ٱللَّٰه';
+    position: absolute;
+    right: 5%;
+    top: 0;
+    font-family: 'Noto Naskh Arabic', serif;
+    font-size: 120px;
+    color: rgba(255,255,255,0.04);
+    pointer-events: none;
+    line-height: 1;
+  }
+}
+
+.profile-header-inner {
+  max-width: 1100px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 28px;
+}
+
+.avatar-ring {
+  width: 88px;
+  height: 88px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--gold) 0%, #e8c547 100%);
+  padding: 3px;
+  flex-shrink: 0;
+}
+
+.avatar-circle {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #004d33, #006747);
+  border: 3px solid #004d33;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 32px;
+  font-weight: 700;
+  color: var(--gold);
+}
+
+.profile-identity {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.profile-username {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 32px;
+  font-weight: 700;
+  color: #fff;
+  margin: 0;
+  line-height: 1.1;
+}
+
+.profile-email {
+  font-size: 13px;
+  color: rgba(255,255,255,0.6);
+  margin: 0;
+}
+
+.profile-badges-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.level-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 12px;
+  border-radius: 20px;
+  background: rgba(255,255,255,0.15);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+}
+
+.premium-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 12px;
+  border-radius: 20px;
+  background: linear-gradient(135deg, var(--gold), #e8c547);
+  color: #2a1a00;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+// ── Body ──────────────────────────────────────────────────────────────────
+.profile-body {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 32px 40px 60px;
+}
+
+.profile-grid {
+  display: grid;
+  grid-template-columns: 1fr 360px;
+  gap: 28px;
+  align-items: start;
+}
+
+// ── Shared Card ───────────────────────────────────────────────────────────
+.section-card {
+  background: #fff;
+  border-radius: 16px;
+  padding: 24px;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+}
+
+.section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+
+.section-title {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.section-meta {
+  font-size: 12px;
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+
+// ── Stats Row ─────────────────────────────────────────────────────────────
+.stats-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+  margin-bottom: 20px;
+}
+
+.stat-card {
+  background: #fff;
+  border-radius: 14px;
+  padding: 18px 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+  text-align: center;
+}
+
+.stat-value {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 26px;
+  font-weight: 700;
+  color: var(--green-primary);
+  line-height: 1;
+}
+
+.stat-label {
+  font-size: 11px;
+  color: var(--text-secondary);
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+// ── Streak Banner ─────────────────────────────────────────────────────────
+.streak-banner {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: linear-gradient(135deg, #ff7518 0%, #e85d00 100%);
+  border-radius: 14px;
+  padding: 16px 20px;
+  margin-bottom: 20px;
+}
+
+.streak-flame {
+  font-size: 28px;
+  flex-shrink: 0;
+}
+
+.streak-text {
+  flex: 1;
+}
+
+.streak-headline {
+  font-weight: 700;
+  font-size: 15px;
+  color: #fff;
+  margin: 0;
+}
+
+.streak-sub {
+  font-size: 12px;
+  color: rgba(255,255,255,0.8);
+  margin: 2px 0 0;
+}
+
+.streak-xp {
+  font-weight: 700;
+  font-size: 15px;
+  color: #fff;
+  background: rgba(255,255,255,0.2);
+  padding: 6px 12px;
+  border-radius: 20px;
+  flex-shrink: 0;
+}
+
+// ── Badges Grid ───────────────────────────────────────────────────────────
+.badges-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+}
+
+.badge-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+
+  &--locked {
+    opacity: 0.45;
+  }
+}
+
+.badge-icon-wrap {
+  position: relative;
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  background: var(--green-light);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.15s;
+
+  &--earned {
+    background: linear-gradient(135deg, #f0f9f5, #d6f0e5);
+    box-shadow: 0 2px 8px rgba(0,103,71,0.15);
+  }
+
+  .badge-item:hover & {
+    transform: scale(1.05);
+  }
+}
+
+.badge-icon {
+  font-size: 22px;
+}
+
+.badge-lock {
+  position: absolute;
+  bottom: -4px;
+  right: -4px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #888;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #fff;
+}
+
+.badge-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  text-align: center;
+  line-height: 1.2;
+}
+
+// ── XP Card ───────────────────────────────────────────────────────────────
+.xp-card {
+  margin-bottom: 20px;
+}
+
+.xp-total {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--green-primary);
+}
+
+.xp-bar-track {
+  height: 10px;
+  background: var(--green-light);
+  border-radius: 99px;
+  overflow: hidden;
+  margin-bottom: 8px;
+}
+
+.xp-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--green-primary), #45a880);
+  border-radius: 99px;
+  transition: width 0.5s ease;
+}
+
+.xp-levels {
+  display: flex;
+  justify-content: space-between;
+}
+
+.xp-level-label {
+  font-size: 10px;
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+
+// ── Subscription Card ─────────────────────────────────────────────────────
+.subscription-card {
+  background: linear-gradient(135deg, #004d33 0%, #006747 50%, #1a3a6b 100%);
+  border-radius: 16px;
+  padding: 24px;
+  margin-bottom: 20px;
+  box-shadow: 0 4px 20px rgba(0,77,51,0.25);
+}
+
+.sub-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--gold);
+  margin-bottom: 6px;
+}
+
+.sub-title {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 18px;
+  font-weight: 700;
+  color: #fff;
+  margin: 0;
+}
+
+.sub-renews {
+  font-size: 12px;
+  color: rgba(255,255,255,0.5);
+  margin: 0 0 18px;
+}
+
+.sub-features {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin-bottom: 20px;
+}
+
+.sub-feat {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: rgba(255,255,255,0.85);
+  font-size: 13px;
+
+  svg {
+    color: var(--gold);
+    flex-shrink: 0;
+  }
+}
+
+.sub-manage-btn {
+  width: 100%;
+  padding: 10px;
+  border-radius: 10px;
+  border: 1.5px solid rgba(212,175,55,0.4);
+  background: rgba(212,175,55,0.1);
+  color: var(--gold);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+
+  &:hover {
+    background: rgba(212,175,55,0.2);
+    border-color: var(--gold);
+  }
+}
+
+// ── Upgrade Card ──────────────────────────────────────────────────────────
+.upgrade-card {
+  background: #fff;
+  border-radius: 16px;
+  padding: 28px 24px;
+  text-align: center;
+  margin-bottom: 20px;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+}
+
+.upgrade-icon {
+  font-size: 36px;
+  display: block;
+  margin-bottom: 10px;
+}
+
+.upgrade-title {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin: 0 0 8px;
+}
+
+.upgrade-desc {
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.5;
+  margin: 0 0 18px;
+}
+
+.upgrade-btn {
+  width: 100%;
+  padding: 12px;
+  border-radius: 10px;
+  border: none;
+  background: linear-gradient(135deg, var(--green-primary), #45a880);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.15s;
+
+  &:hover { opacity: 0.9; }
+}
+
+// ── Settings ──────────────────────────────────────────────────────────────
+.settings-card {
+  padding: 20px 0;
+
+  .section-title {
+    padding: 0 20px;
+    margin-bottom: 12px;
+  }
+}
+
+.settings-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.settings-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 20px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  text-align: left;
+  transition: background 0.12s;
+
+  &:hover { background: var(--green-light); }
+}
+
+.settings-icon {
+  font-size: 18px;
+  width: 26px;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.settings-label {
+  flex: 1;
+  font-size: 14px;
+  color: var(--text-primary);
+  font-weight: 500;
+}
+
+.settings-detail {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.settings-chevron {
+  width: 16px;
+  height: 16px;
+  color: var(--text-secondary);
+  flex-shrink: 0;
+}
+
+.logout-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 14px 20px;
+  margin-top: 6px;
+  border: none;
+  border-top: 1px solid var(--border-light);
+  background: none;
+  color: #c0392b;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.12s;
+
+  svg { width: 18px; height: 18px; }
+
+  &:hover { background: #fff5f5; }
+}
+
+// ── Responsive ────────────────────────────────────────────────────────────
+@media (max-width: 1024px) {
+  .profile-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .profile-col-side {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+
+    .subscription-card,
+    .upgrade-card {
+      margin-bottom: 0;
+    }
+
+    .settings-card {
+      grid-column: 1 / -1;
+    }
+
+    .xp-card {
+      grid-column: 1 / -1;
+      margin-bottom: 0;
+    }
+  }
+}
+
+@media (max-width: 768px) {
+  .profile-header {
+    padding: 32px 20px 28px;
+  }
+
+  .profile-body {
+    padding: 20px 16px 48px;
+  }
+
+  .stats-row {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .badges-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .profile-col-side {
+    grid-template-columns: 1fr;
+
+    .subscription-card,
+    .upgrade-card {
+      grid-column: auto;
+    }
+
+    .xp-card {
+      grid-column: auto;
+    }
+  }
+}
+
+// ── Loading skeletons ──────────────────────────────────────────────────────
+.profile-loading {
+  max-width: 1100px;
+  margin: 32px auto;
+  padding: 0 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.skeleton {
+  background: linear-gradient(90deg, #e8e3d9 25%, #f0ece3 50%, #e8e3d9 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s infinite;
+  border-radius: 14px;
+
+  &--stats      { height: 96px; }
+  &--section    { height: 280px; }
+  &--section-sm { height: 180px; }
+}
+
+@keyframes shimmer {
+  0%   { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}

@@ -1,0 +1,248 @@
+<!-- Toast -->
+@if (toast().visible) {
+  <div class="toast" role="status" aria-live="polite">{{ toast().message }}</div>
+}
+
+<!-- ── Breadcrumb header ────────────────────────────────────────────────── -->
+<div class="lesson-topbar">
+  <a routerLink="/dashboard" class="back-link">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+      <polyline points="15 18 9 12 15 6"/>
+    </svg>
+    <span>Dashboard</span>
+  </a>
+  <div class="topbar-title">
+    <span class="topbar-subject">Tajweed</span>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="topbar-sep">
+      <polyline points="9 18 15 12 9 6"/>
+    </svg>
+    <span class="topbar-chapter">Makhraj al-Huruf</span>
+  </div>
+</div>
+
+<!-- ── Two-pane layout ────────────────────────────────────────────────────── -->
+@if (isLoading()) {
+  <div class="lesson-layout lesson-layout--loading">
+    <aside class="lesson-sidebar">
+      <div class="skeleton skeleton--hero"></div>
+      <div class="skeleton skeleton--item"></div>
+      <div class="skeleton skeleton--item"></div>
+      <div class="skeleton skeleton--item"></div>
+    </aside>
+    <main class="lesson-main">
+      <div class="skeleton skeleton--content"></div>
+    </main>
+  </div>
+} @else {
+<div class="lesson-layout">
+
+  <!-- ── Left: Chapter + Lesson List ──────────────────────────────────── -->
+  <aside class="lesson-sidebar">
+
+    <!-- Chapter Hero -->
+    <div class="chapter-hero">
+      <p class="chapter-label">Chapter 2 of 5</p>
+      <h2 class="chapter-title">Mouth &amp; Throat Points</h2>
+      <div class="chapter-progress-bar">
+        <div class="chapter-progress-fill" [style.width]="progressPct() + '%'"></div>
+      </div>
+      <p class="chapter-progress-text">{{ completedCount() }} of {{ lessons().length }} lessons completed</p>
+    </div>
+
+    <!-- Free Lessons -->
+    <div class="lessons-group">
+      <p class="group-label">Free Lessons</p>
+      @for (lesson of lessons(); track lesson.id) {
+        @if (lesson.type === 'free') {
+          <button
+            class="lesson-item"
+            [class.lesson-item--active]="selectedId() === lesson.id"
+            [class.lesson-item--done]="lesson.completed"
+            type="button"
+            (click)="selectLesson(lesson)">
+            <div class="lesson-thumb lesson-thumb--free">
+              <span class="thumb-char">{{ lesson.arabicChar }}</span>
+            </div>
+            <div class="lesson-info">
+              <p class="lesson-name">
+                <span class="lesson-arabic">{{ lesson.arabicChar }}</span>
+                {{ lesson.name }}
+              </p>
+              <p class="lesson-sub">{{ lesson.subtitle }}</p>
+              <div class="lesson-meta">
+                @if (lesson.completed) {
+                  <span class="lesson-tag tag-done">✓ Done</span>
+                } @else {
+                  <span class="lesson-tag tag-free">Free</span>
+                }
+                <span class="lesson-duration">⏱ {{ lesson.duration }}</span>
+              </div>
+            </div>
+            <span class="lesson-arrow">▶</span>
+          </button>
+        }
+      }
+    </div>
+
+    <!-- Premium Lessons -->
+    <div class="lessons-group">
+      <p class="group-label">Premium — 3D Animated</p>
+      @for (lesson of lessons(); track lesson.id) {
+        @if (lesson.type === 'premium') {
+          <button
+            class="lesson-item lesson-item--locked"
+            [class.lesson-item--active]="selectedId() === lesson.id"
+            type="button"
+            (click)="selectLesson(lesson)">
+            <div class="lesson-thumb lesson-thumb--premium">
+              <span class="thumb-char thumb-char--blur">{{ lesson.arabicChar }}</span>
+              <div class="premium-overlay">🔒</div>
+              <span class="badge-3d">3D</span>
+            </div>
+            <div class="lesson-info">
+              <p class="lesson-name">
+                <span class="lesson-arabic">{{ lesson.arabicChar }}</span>
+                {{ lesson.name }}
+              </p>
+              <p class="lesson-sub">{{ lesson.subtitle }}</p>
+              <div class="lesson-meta">
+                <span class="lesson-tag tag-premium">✦ Premium</span>
+                <span class="lesson-duration">⏱ {{ lesson.duration }}</span>
+              </div>
+            </div>
+            <span class="lesson-arrow lesson-arrow--locked">🔒</span>
+          </button>
+        }
+      }
+    </div>
+
+  </aside>
+
+  <!-- ── Right: Lesson Content or Premium Upsell ───────────────────────── -->
+  <main class="lesson-main">
+
+    @if (selectedLesson().type === 'free') {
+
+      <!-- Active Lesson Content -->
+      <div class="content-card">
+        <div class="content-header">
+          <div class="content-arabic-badge">{{ selectedLesson().arabicChar }}</div>
+          <div>
+            <p class="content-label">Tajweed · Lesson {{ selectedLesson().id }}</p>
+            <h1 class="content-title">{{ selectedLesson().name }}</h1>
+            <p class="content-sub">{{ selectedLesson().subtitle }}</p>
+          </div>
+          <span class="xp-chip">+20 XP</span>
+        </div>
+
+        <hr class="divider" />
+
+        <div class="content-body">
+          <h2 class="section-h">What is Tajweed?</h2>
+          <p>
+            <strong>Tajweed</strong> (تَجْوِيد) means to improve, to make better, or to do something
+            well. In the context of the Holy Quran, Tajweed refers to the set of rules governing
+            the pronunciation of each letter from its correct articulation point (Makhraj).
+          </p>
+
+          <div class="arabic-verse">
+            <p class="arabic-text">وَرَتِّلِ الْقُرْآنَ تَرْتِيلًا</p>
+            <p class="verse-ref">Surah Al-Muzzammil · 73:4</p>
+            <p class="verse-translation">"And recite the Quran with measured recitation."</p>
+          </div>
+
+          <h2 class="section-h">Makhraj — Points of Articulation</h2>
+          <p>
+            Every Arabic letter originates from a specific point in the mouth or throat. Mastering
+            these articulation points is the foundation of correct Tajweed recitation.
+          </p>
+
+          <h2 class="section-h">Core Principles</h2>
+          <ul class="principle-list">
+            <li><strong>Al-Jawf</strong> — Empty space of mouth and throat (ا، و، ي)</li>
+            <li><strong>Al-Halq</strong> — Throat letters — three points of articulation</li>
+            <li><strong>Al-Lisaan</strong> — Tongue — the most productive point (18 letters)</li>
+            <li><strong>Al-Shafataan</strong> — Two lips (ب، م، و، ف)</li>
+            <li><strong>Al-Khayshoom</strong> — Nasal passage — Ghunnah sounds</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Error -->
+      @if (errorMessage()) {
+        <div class="error-banner">{{ errorMessage() }}</div>
+      }
+
+      <!-- Finish Button -->
+      <button
+        class="finish-btn"
+        [class.finish-btn--done]="isCompleted()"
+        [class.finish-btn--loading]="isCompleting()"
+        type="button"
+        [disabled]="isCompleting()"
+        (click)="isCompleted() ? goToDashboard() : finishLesson()">
+        @if (isCompleting()) {
+          <span class="spinner"></span>
+          <span>Saving progress…</span>
+        } @else if (isCompleted()) {
+          <span>✓ Lesson Complete — View Dashboard</span>
+        } @else {
+          <span>Finish Lesson &amp; Collect 20 XP</span>
+        }
+      </button>
+
+    } @else {
+
+      <!-- Premium Upsell -->
+      <div class="upsell-card">
+        <div class="upsell-trial-badge">✦ 7-Day Free Trial</div>
+        <h2 class="upsell-title">Unlock 3D Makhraj Animations</h2>
+        <p class="upsell-desc">
+          See exactly how each Arabic sound is formed with interactive 3D vocal tract models —
+          designed by certified Tajweed scholars.
+        </p>
+
+        <div class="upsell-previews">
+          <div class="preview-thumb preview-thumb--active">
+            <span class="preview-char">ق</span>
+            <span class="preview-icon">🎬</span>
+          </div>
+          <div class="preview-thumb preview-thumb--blur">
+            <span class="preview-char">ع</span>
+            <span class="preview-icon">🔒</span>
+          </div>
+          <div class="preview-thumb preview-thumb--blur">
+            <span class="preview-char">خ</span>
+            <span class="preview-icon">🔒</span>
+          </div>
+        </div>
+
+        <ul class="upsell-features">
+          <li>
+            <span class="feat-icon">🎬</span>
+            <span>3D animated articulation models for all 28 letters</span>
+          </li>
+          <li>
+            <span class="feat-icon">🎙️</span>
+            <span>AI pronunciation feedback &amp; scoring</span>
+          </li>
+          <li>
+            <span class="feat-icon">📴</span>
+            <span>Full offline mode — learn anywhere, anytime</span>
+          </li>
+          <li>
+            <span class="feat-icon">📜</span>
+            <span>Certified scholar video explanations</span>
+          </li>
+        </ul>
+
+        <button class="upsell-cta" type="button">Start Free 7-Day Trial →</button>
+        <p class="upsell-fine">Then $4.99/month · Cancel anytime · No card required to start</p>
+      </div>
+
+    }
+
+  </main>
+
+</div>
+} <!-- end @else isLoading -->

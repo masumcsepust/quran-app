@@ -1,0 +1,118 @@
+<div class="app-shell" [class.app-shell--with-sidebar]="showSidebar()">
+
+  @if (showSidebar()) {
+    <!-- ── Mobile Header ────────────────────────────────────────────── -->
+    <header class="mobile-header">
+      <div class="mobile-header-brand">
+        <span class="brand-icon">☪</span>
+        <span class="brand-name">NurQalam</span>
+      </div>
+      
+      <div class="mobile-header-actions" style="display: flex; align-items: center; gap: 12px;">
+        <select 
+          class="lang-select" 
+          [value]="langService.currentLang()" 
+          (change)="langService.setLanguage($any($event.target).value)">
+          @for (lang of langService.availableLangs; track lang.code) {
+            <option [value]="lang.code">{{ lang.name }}</option>
+          }
+        </select>
+
+        <button class="mobile-menu-toggle" type="button" (click)="toggleSidebar()" aria-label="Toggle menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="18" x2="21" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- ── Sidebar Backdrop ─────────────────────────────────────────── -->
+    @if (isMobileSidebarOpen()) {
+      <div class="sidebar-backdrop" (click)="closeSidebar()"></div>
+    }
+
+    <!-- ── Sidebar ──────────────────────────────────────────────── -->
+    <aside class="sidebar" [class.sidebar--open]="isMobileSidebarOpen()">
+
+      <div class="sidebar-brand">
+        <span class="brand-icon">☪</span>
+        <span class="brand-name">NurQalam</span>
+      </div>
+
+      <nav class="sidebar-nav">
+        <a routerLink="/dashboard" class="nav-item" [class.nav-item--active]="isActive('/dashboard')" (click)="closeSidebar()">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+            <polyline points="9 22 9 12 15 12 15 22"/>
+          </svg>
+          <span>{{ 'NAV.HOME' | translate }}</span>
+        </a>
+        <a routerLink="/explore" class="nav-item" [class.nav-item--active]="isActive('/explore')" (click)="closeSidebar()">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+          </svg>
+          <span>{{ 'NAV.EXPLORE' | translate }}</span>
+        </a>
+        <a routerLink="/library" class="nav-item" [class.nav-item--active]="isActive('/library')" (click)="closeSidebar()">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+          </svg>
+          <span>{{ 'NAV.LIBRARY' | translate }}</span>
+        </a>
+        <a routerLink="/lesson/tajweed" class="nav-item" [class.nav-item--active]="isActive('/lesson')" (click)="closeSidebar()">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polygon points="5 3 19 12 5 21 5 3"/>
+          </svg>
+          <span>{{ 'NAV.LESSONS' | translate }}</span>
+        </a>
+        <a routerLink="/reading" class="nav-item" [class.nav-item--active]="isActive('/reading')" (click)="closeSidebar()">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/>
+            <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
+          </svg>
+          <span>{{ 'NAV.READING' | translate }}</span>
+        </a>
+        <a routerLink="/profile" class="nav-item" [class.nav-item--active]="isActive('/profile')" (click)="closeSidebar()">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+            <circle cx="12" cy="7" r="4"/>
+          </svg>
+          <span>{{ 'NAV.PROFILE' | translate }}</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="sidebar-user">
+          <div class="sidebar-avatar">{{ avatarInitial }}</div>
+          <div class="sidebar-user-info">
+            <div class="sidebar-username">{{ auth.currentUser()?.username ?? 'Learner' }}</div>
+            <select 
+              class="lang-select" 
+              [value]="langService.currentLang()" 
+              (change)="langService.setLanguage($any($event.target).value)">
+              @for (lang of langService.availableLangs; track lang.code) {
+                <option [value]="lang.code">{{ lang.name }}</option>
+              }
+            </select>
+          </div>
+        </div>
+        <button class="sidebar-logout" type="button" (click)="auth.logout()" [title]="'NAV.SIGN_OUT' | translate">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+            <polyline points="16 17 21 12 16 7"/>
+            <line x1="21" y1="12" x2="9" y2="12"/>
+          </svg>
+        </button>
+      </div>
+
+    </aside>
+  }
+
+  <!-- ── Main content area ───────────────────────────────────────── -->
+  <main class="main-content">
+    <router-outlet />
+  </main>
+
+</div>

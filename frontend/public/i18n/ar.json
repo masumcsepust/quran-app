@@ -1,0 +1,42 @@
+{
+  "NAV": {
+    "HOME": "الرئيسية",
+    "EXPLORE": "يستكشف",
+    "LIBRARY": "مكتبة",
+    "LESSONS": "الدروس",
+    "READING": "قراءة",
+    "PROFILE": "حساب تعريفي",
+    "SIGN_OUT": "خروج"
+  },
+  "HEADER": {
+    "GREETING": "السلام عليكم 🌙"
+  },
+  "STATS": {
+    "STREAK_DAY": "أيام متتالية",
+    "CURRENT_STREAK": "سلسلة الحالية",
+    "DAYS": "أيام",
+    "TOTAL_XP": "مجموع النقاط",
+    "PTS": "نقطة",
+    "LESSONS_DONE": "الدروس المنجزة",
+    "LESSONS": "دروس",
+    "WEEKLY_GOAL": "الهدف الأسبوعي"
+  },
+  "DASHBOARD": {
+    "CONTINUE_LEARNING": "مواصلة التعلم",
+    "QAIDA": "القاعدة",
+    "QAIDA_DESC": "الحروف الأبجدية والأساسيات",
+    "TAJWEED": "تجويد",
+    "TAJWEED_DESC": "قواعد النطق",
+    "TILAWAT": "تلاوة",
+    "TILAWAT_DESC": "القراءة المتقدمة",
+    "RESUME": "استئناف: مقدمة في التجويد",
+    "RESUME_SUB": "تجويد · الدرس الأول",
+    "AYAH_TITLE": "آية اليوم",
+    "AYAH_ARABIC": "وَمَن يَتَّقِ ٱللَّهَ يَجۡعَل لَّهُۥ مَخۡرَجًا",
+    "AYAH_TRANSLATION": "\"ومن يتق الله يجعل له مخرجا\"",
+    "AYAH_SOURCE": "سورة الطلاق · ٦٥:٢",
+    "WEEKLY_PROGRESS": "التقدم الأسبوعي",
+    "XP": "النقاط",
+    "GOAL": "الهدف"
+  }
+}

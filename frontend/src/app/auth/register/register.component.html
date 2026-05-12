@@ -1,0 +1,92 @@
+<div class="auth-page">
+
+  <!-- ── Left brand panel ──────────────────────────────────────── -->
+  <div class="auth-panel">
+    <div class="panel-logo">
+      <span class="panel-logo-icon">☪</span>
+      <span class="panel-logo-name">NurQalam</span>
+    </div>
+    <h2 class="panel-heading">Join Thousands<br>Learning Quran<br>Every Day</h2>
+    <p class="panel-sub">Create your free account and start building a consistent recitation habit.</p>
+    <ul class="panel-features">
+      <li><span class="feat-dot"></span>Guided Tajweed lessons with examples</li>
+      <li><span class="feat-dot"></span>Daily streak & XP reward system</li>
+      <li><span class="feat-dot"></span>Ayah of the Day with translation</li>
+      <li><span class="feat-dot"></span>Progress tracking across all lessons</li>
+    </ul>
+  </div>
+
+  <!-- ── Right form side ───────────────────────────────────────── -->
+  <div class="auth-form-side">
+    <div class="auth-card">
+      <h2 class="card-title">Create your account</h2>
+      <p class="card-subtitle">Begin your learning journey today</p>
+
+      <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+        <div class="field">
+          <label class="label" for="email">Email</label>
+          <input
+            id="email"
+            type="email"
+            class="input"
+            [class.input--error]="email.invalid && email.touched"
+            formControlName="email"
+            placeholder="you@example.com"
+            autocomplete="email" />
+          @if (email.invalid && email.touched) {
+            <p class="field-error">Enter a valid email address.</p>
+          }
+        </div>
+
+        <div class="field">
+          <label class="label" for="username">Username</label>
+          <input
+            id="username"
+            type="text"
+            class="input"
+            [class.input--error]="username.invalid && username.touched"
+            formControlName="username"
+            placeholder="yourname"
+            autocomplete="username" />
+          @if (username.invalid && username.touched) {
+            <p class="field-error">Username must be 3–100 characters.</p>
+          }
+        </div>
+
+        <div class="field">
+          <label class="label" for="password">Password</label>
+          <input
+            id="password"
+            type="password"
+            class="input"
+            [class.input--error]="password.invalid && password.touched"
+            formControlName="password"
+            placeholder="At least 6 characters"
+            autocomplete="new-password" />
+          @if (password.invalid && password.touched) {
+            <p class="field-error">Password must be at least 6 characters.</p>
+          }
+        </div>
+
+        @if (errorMessage()) {
+          <p class="form-error">{{ errorMessage() }}</p>
+        }
+
+        <button class="submit-btn" type="submit" [disabled]="isLoading()">
+          @if (isLoading()) {
+            <span class="spinner"></span>
+            <span>Creating account...</span>
+          } @else {
+            <span>Create Account</span>
+          }
+        </button>
+      </form>
+
+      <p class="switch-link">
+        Already have an account?
+        <a routerLink="/login">Sign in</a>
+      </p>
+    </div>
+  </div>
+
+</div>

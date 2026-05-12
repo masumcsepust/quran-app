@@ -1,0 +1,77 @@
+<div class="auth-page">
+
+  <!-- ── Left brand panel ──────────────────────────────────────── -->
+  <div class="auth-panel">
+    <div class="panel-logo">
+      <span class="panel-logo-icon">☪</span>
+      <span class="panel-logo-name">NurQalam</span>
+    </div>
+    <h2 class="panel-heading">Your Quran<br>Learning Journey<br>Starts Here</h2>
+    <p class="panel-sub">Master Tajweed, track your progress, and build a daily reading habit.</p>
+    <ul class="panel-features">
+      <li><span class="feat-dot"></span>Guided Tajweed lessons with examples</li>
+      <li><span class="feat-dot"></span>Daily streak & XP reward system</li>
+      <li><span class="feat-dot"></span>Ayah of the Day with translation</li>
+      <li><span class="feat-dot"></span>Progress tracking across all lessons</li>
+    </ul>
+  </div>
+
+  <!-- ── Right form side ───────────────────────────────────────── -->
+  <div class="auth-form-side">
+    <div class="auth-card">
+      <h2 class="card-title">Welcome back</h2>
+      <p class="card-subtitle">Sign in to continue your journey</p>
+
+      <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+        <div class="field">
+          <label class="label" for="email">Email</label>
+          <input
+            id="email"
+            type="email"
+            class="input"
+            [class.input--error]="email.invalid && email.touched"
+            formControlName="email"
+            placeholder="you@example.com"
+            autocomplete="email" />
+          @if (email.invalid && email.touched) {
+            <p class="field-error">Enter a valid email address.</p>
+          }
+        </div>
+
+        <div class="field">
+          <label class="label" for="password">Password</label>
+          <input
+            id="password"
+            type="password"
+            class="input"
+            [class.input--error]="password.invalid && password.touched"
+            formControlName="password"
+            placeholder="••••••••"
+            autocomplete="current-password" />
+          @if (password.invalid && password.touched) {
+            <p class="field-error">Password is required.</p>
+          }
+        </div>
+
+        @if (errorMessage()) {
+          <p class="form-error">{{ errorMessage() }}</p>
+        }
+
+        <button class="submit-btn" type="submit" [disabled]="isLoading()">
+          @if (isLoading()) {
+            <span class="spinner"></span>
+            <span>Signing in...</span>
+          } @else {
+            <span>Sign In</span>
+          }
+        </button>
+      </form>
+
+      <p class="switch-link">
+        Don't have an account?
+        <a routerLink="/register">Create one</a>
+      </p>
+    </div>
+  </div>
+
+</div>

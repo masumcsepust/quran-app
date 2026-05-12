@@ -1,0 +1,191 @@
+<div class="reading-page">
+
+  <!-- ── Top bar ─────────────────────────────────────────────────────────── -->
+  <header class="reading-topbar">
+    <a routerLink="/dashboard" class="back-link">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+        <polyline points="15 18 9 12 15 6"/>
+      </svg>
+      <span>Dashboard</span>
+    </a>
+
+    <div class="surah-meta">
+      <h1 class="surah-name">{{ surahMeta().name }}</h1>
+      <span class="surah-info">
+        Surah {{ surahMeta().juzNumber + 1 }} · Juz {{ surahMeta().juzNumber }} · {{ surahMeta().revelationType }} · {{ surahMeta().totalAyahs }} Ayat
+      </span>
+    </div>
+
+    <div class="topbar-actions">
+      <button class="action-btn" type="button" (click)="decreaseFontSize()" title="Decrease font size">A-</button>
+      <button class="action-btn" type="button" (click)="increaseFontSize()" title="Increase font size">A+</button>
+      <button
+        class="translation-toggle"
+        [class.translation-toggle--on]="showTranslation()"
+        type="button"
+        (click)="toggleTranslation()">
+        <span class="toggle-track" [class.on]="showTranslation()">
+          <span class="toggle-thumb"></span>
+        </span>
+        <span>Translation</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ── Two-pane layout ────────────────────────────────────────────────── -->
+  <div class="reading-layout">
+
+    <!-- Left sidebar -->
+    <aside class="reading-sidebar">
+
+      <div class="sidebar-section">
+        <p class="sidebar-label">Surah Info</p>
+        <div class="surah-info-card">
+          <div class="surah-number">٢</div>
+          <div>
+            <p class="surah-en">{{ surahMeta().name }}</p>
+            <p class="surah-ar">{{ surahMeta().arabicName }}</p>
+            <p class="surah-detail">{{ surahMeta().totalAyahs }} Ayat · {{ surahMeta().revelationType }}</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="sidebar-section">
+        <p class="sidebar-label">Tajweed Color Guide</p>
+        <div class="legend-list">
+          @for (rule of tajweedRules; track rule.label) {
+            <div class="legend-item">
+              <span class="legend-dot" [style.background]="'var(' + rule.colorVar + ')'"></span>
+              <span>{{ rule.label }}</span>
+            </div>
+          }
+        </div>
+      </div>
+
+      <div class="sidebar-section">
+        <p class="sidebar-label">Jump to Ayah</p>
+        <div class="ayah-nav">
+          @for (ayah of ayahs(); track ayah.number) {
+            <button
+              class="ayah-nav-btn"
+              [class.ayah-nav-btn--active]="activeAyah() === ayah.number"
+              type="button"
+              (click)="selectAyah(ayah.number)">
+              {{ ayah.number }}
+            </button>
+          }
+        </div>
+      </div>
+
+    </aside>
+
+    <!-- Reading area -->
+    <main class="reading-area">
+
+      @if (isLoading()) {
+        <div class="reading-skeleton">
+          <div class="skeleton skeleton--basmala"></div>
+          <div class="skeleton skeleton--ayah"></div>
+          <div class="skeleton skeleton--ayah skeleton--ayah-sm"></div>
+          <div class="skeleton skeleton--ayah"></div>
+          <div class="skeleton skeleton--ayah skeleton--ayah-sm"></div>
+        </div>
+      } @else {
+
+        <!-- Bismillah -->
+        <div class="basmala-block">
+          <p class="basmala">بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ</p>
+          <div class="surah-badge">١ — {{ surahMeta().name }}</div>
+        </div>
+
+        <!-- Ayah Blocks -->
+        @for (ayah of ayahs(); track ayah.number) {
+          <div
+            class="ayah-block"
+            [class.ayah-block--active]="activeAyah() === ayah.number"
+            (click)="selectAyah(ayah.number)">
+
+            <div class="ayah-row">
+              <div class="ayah-number">
+                <span>{{ ayah.number }}</span>
+              </div>
+              <p class="ayah-text"
+                 [style.font-size]="fontSize() + 'px'"
+                 [innerHTML]="ayah.arabicHtml"></p>
+            </div>
+
+            @if (showTranslation() && ayah.translation) {
+              <p class="ayah-translation">{{ ayah.translation }}</p>
+            }
+
+          </div>
+        }
+
+        <!-- Spacer for audio bar -->
+        <div style="height: 100px"></div>
+
+      }
+
+    </main>
+
+  </div>
+
+  <!-- ── Fixed Audio Player ─────────────────────────────────────────────── -->
+  <div class="audio-bar">
+    <div class="audio-bar-inner">
+
+      <div class="audio-surah-info">
+        <p class="audio-surah-name">{{ surahMeta().name }}</p>
+        <p class="audio-ayah-num">Ayah {{ activeAyah() }} of {{ surahMeta().totalAyahs }}</p>
+      </div>
+
+      <div class="audio-progress">
+        <div class="progress-track">
+          <div class="progress-fill" [style.width]="(activeAyah() / ayahs().length * 100) + '%'"></div>
+        </div>
+      </div>
+
+      <div class="audio-controls">
+        <button class="ctrl-btn" type="button" (click)="prevAyah()" [disabled]="activeAyah() === 1" title="Previous">
+          <svg viewBox="0 0 24 24" fill="currentColor">
+            <path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/>
+          </svg>
+        </button>
+        <button class="ctrl-btn ctrl-btn--play" type="button" (click)="togglePlay()" [title]="isPlaying() ? 'Pause' : 'Play'">
+          @if (isPlaying()) {
+            <svg viewBox="0 0 24 24" fill="currentColor">
+              <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>
+            </svg>
+          } @else {
+            <svg viewBox="0 0 24 24" fill="currentColor">
+              <path d="M8 5v14l11-7z"/>
+            </svg>
+          }
+        </button>
+        <button class="ctrl-btn" type="button" (click)="nextAyah()" [disabled]="activeAyah() === ayahs().length" title="Next">
+          <svg viewBox="0 0 24 24" fill="currentColor">
+            <path d="M6 18l8.5-6L6 6v12zm2.5-6 5.5 3.9V8.1L8.5 12zM16 6h2v12h-2z"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="audio-extra">
+        <button class="ctrl-btn ctrl-btn--sm" type="button" title="Repeat">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="17 1 21 5 17 9"/>
+            <path d="M3 11V9a4 4 0 0 1 4-4h14"/>
+            <polyline points="7 23 3 19 7 15"/>
+            <path d="M21 13v2a4 4 0 0 1-4 4H3"/>
+          </svg>
+        </button>
+        <button class="ctrl-btn ctrl-btn--sm" type="button" title="Bookmark">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>
+          </svg>
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+</div>
