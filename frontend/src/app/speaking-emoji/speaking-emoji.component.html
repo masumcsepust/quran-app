@@ -1,0 +1,230 @@
+<!-- ══════════════════════════════════════════════════════════════════════════
+     Pronunciation Studio — full-page layout
+══════════════════════════════════════════════════════════════════════════ -->
+<div class="studio">
+
+  <!-- ── Letter Navigation Sidebar ──────────────────────────────────────── -->
+  <aside class="letter-nav">
+    <div class="nav-header">
+      <a routerLink="/dashboard" class="back-btn" title="Dashboard">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <polyline points="15 18 9 12 15 6"/>
+        </svg>
+      </a>
+      <div class="nav-title">
+        <span class="nav-label">Pronunciation</span>
+        <span class="nav-count">{{ letters().length }} letters</span>
+      </div>
+    </div>
+
+    <div class="letter-grid">
+      @for (l of letters(); track l.id) {
+        <a
+          class="letter-tile"
+          [routerLink]="['/pronunciation', l.id]"
+          [class.letter-tile--active]="letter()?.id === l.id"
+          [title]="l.letterName"
+        >
+          <span class="tile-char">{{ l.arabicChar }}</span>
+          <span class="tile-name">{{ l.letterName }}</span>
+        </a>
+      }
+
+      @if (!letters().length) {
+        @for (i of [1,2,3,4,5,6]; track i) {
+          <div class="tile-skel"></div>
+        }
+      }
+    </div>
+  </aside>
+
+  <!-- ── Main Stage ─────────────────────────────────────────────────────── -->
+  <main class="stage">
+
+    <!-- Loading skeleton -->
+    @if (isLoading()) {
+      <div class="stage-skeleton">
+        <div class="sk sk--hero"></div>
+        <div class="sk sk--bar"></div>
+        <div class="sk sk--player"></div>
+      </div>
+    }
+
+    <!-- Error -->
+    @if (!isLoading() && error()) {
+      <div class="error-pane">
+        <div class="error-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <circle cx="12" cy="12" r="10"/>
+            <line x1="12" y1="8" x2="12" y2="12"/>
+            <line x1="12" y1="16" x2="12.01" y2="16"/>
+          </svg>
+        </div>
+        <p class="error-msg">{{ error() }}</p>
+      </div>
+    }
+
+    <!-- Player -->
+    @if (!isLoading() && !error() && letter(); as p) {
+
+      <!-- ── Viseme Hero ────────────────────────────────────────────────── -->
+      <section class="viseme-hero">
+
+        <!-- Ambient glow ring -->
+        <div class="glow-ring" [class.glow-ring--playing]="isPlaying()"></div>
+        <div class="glow-ring glow-ring--2" [class.glow-ring--playing]="isPlaying()"></div>
+
+        <!-- Face display -->
+        <div class="face-frame" [class.face-frame--playing]="isPlaying()">
+          <img
+            class="face-svg"
+            [src]="currentMouth()"
+            alt="Mouth viseme"
+            (error)="$any($event.target).style.display='none'; emojiEl.style.display='flex'"
+          />
+          <span #emojiEl class="face-emoji" style="display:none">{{ currentEmoji() }}</span>
+        </div>
+
+        <!-- Viseme badge -->
+        <div class="viseme-badge" [attr.data-key]="currentVisemeKey()">
+          <span class="badge-dot"></span>
+          {{ visemeLabel() }}
+        </div>
+      </section>
+
+      <!-- ── Letter Identity Bar ───────────────────────────────────────── -->
+      <div class="identity-bar">
+        <div class="arabic-glyph">{{ p.arabicChar }}</div>
+        <div class="identity-text">
+          <h1 class="identity-name">{{ p.letterName }}</h1>
+          <p class="identity-sub">Makharij al-Huruf · Arabic Phoneme</p>
+        </div>
+        <div class="xp-badge">
+          <svg viewBox="0 0 24 24" fill="currentColor" width="12" height="12">
+            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+          </svg>
+          +10 XP
+        </div>
+      </div>
+
+      <!-- ── Custom Audio Player ───────────────────────────────────────── -->
+      <div class="audio-card">
+
+        <!-- Waveform animation -->
+        <div class="waveform" [class.waveform--active]="isPlaying()">
+          @for (bar of waveformBars; track bar) {
+            <div class="wave-bar" [style.animation-delay]="(bar * 0.07) + 's'"></div>
+          }
+        </div>
+
+        <!-- Controls row -->
+        <div class="player-row">
+          <!-- Play / Pause -->
+          <button class="play-btn" [class.play-btn--playing]="isPlaying()" (click)="togglePlay()">
+            @if (isPlaying()) {
+              <svg viewBox="0 0 24 24" fill="currentColor" width="22" height="22">
+                <rect x="6" y="4" width="4" height="16" rx="1"/>
+                <rect x="14" y="4" width="4" height="16" rx="1"/>
+              </svg>
+            } @else {
+              <svg viewBox="0 0 24 24" fill="currentColor" width="22" height="22">
+                <polygon points="5 3 19 12 5 21"/>
+              </svg>
+            }
+          </button>
+
+          <!-- Progress track -->
+          <div class="progress-track" (click)="seek($event)">
+            <div class="progress-fill" [style.width.%]="audioProgress()"></div>
+            <div class="progress-thumb" [style.left.%]="audioProgress()"></div>
+          </div>
+
+          <!-- Time -->
+          <div class="time-display">
+            <span>{{ currentTimeStr() }}</span>
+            <span class="time-sep">/</span>
+            <span>{{ durationStr() }}</span>
+          </div>
+        </div>
+
+        <!-- Hidden native audio -->
+        <audio
+          #audioEl
+          [src]="p.audioUrl"
+          (play)="onPlay()"
+          (pause)="onPause()"
+          (timeupdate)="onTimeUpdate()"
+          (ended)="onAudioEnded()"
+          (loadedmetadata)="onLoadedMetadata()"
+        ></audio>
+      </div>
+
+      <!-- ── Viseme Timeline ───────────────────────────────────────────── -->
+      <div class="timeline-card">
+        <div class="tl-header">
+          <span class="tl-title">Viseme Timeline</span>
+          <span class="tl-frames">{{ p.visemeTimeline.length }} frames</span>
+        </div>
+        <div class="tl-track">
+          @for (frame of p.visemeTimeline; track frame.start) {
+            <div
+              class="tl-seg"
+              [attr.data-mouth]="frame.mouth"
+              [style.flex]="frame.end - frame.start"
+              [class.tl-seg--active]="currentVisemeKey() === frame.mouth && isPlaying()"
+              [title]="frame.mouth + ' · ' + frame.start + '–' + frame.end + 's'"
+            >
+              <span class="tl-seg-label">{{ frame.mouth }}</span>
+            </div>
+          }
+        </div>
+        <!-- Legend -->
+        <div class="tl-legend">
+          @for (key of ['idle','open','wide_aa','round','bite']; track key) {
+            <span class="legend-item" [attr.data-key]="key">
+              <span class="legend-dot"></span>{{ key }}
+            </span>
+          }
+        </div>
+      </div>
+
+      <!-- ── Navigation ────────────────────────────────────────────────── -->
+      <div class="nav-controls">
+        <button
+          class="nav-btn"
+          [disabled]="!prevId()"
+          (click)="navigate(prevId())"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <polyline points="15 18 9 12 15 6"/>
+          </svg>
+          Previous
+        </button>
+
+        <div class="nav-pip-row">
+          @for (l of letters(); track l.id) {
+            <span
+              class="nav-pip"
+              [class.nav-pip--active]="l.id === letter()?.id"
+              (click)="navigate(l.id)"
+              [title]="l.letterName"
+            ></span>
+          }
+        </div>
+
+        <button
+          class="nav-btn nav-btn--next"
+          [disabled]="!nextId()"
+          (click)="navigate(nextId())"
+        >
+          Next
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <polyline points="9 18 15 12 9 6"/>
+          </svg>
+        </button>
+      </div>
+
+    }<!-- end @if player -->
+
+  </main>
+</div>

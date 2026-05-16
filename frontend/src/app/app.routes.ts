@@ -20,6 +20,21 @@ export const routes: Routes = [
     canActivate: [authGuard]
   },
   {
+    path: 'explore',
+    loadComponent: () => import('./surah-table/surah-table.component').then(m => m.SurahTableComponent),
+    canActivate: [authGuard]
+  },
+  {
+    path: 'pronunciation',
+    redirectTo: 'pronunciation/1',
+    pathMatch: 'full'
+  },
+  {
+    path: 'pronunciation/:id',
+    loadComponent: () => import('./speaking-emoji/speaking-emoji.component').then(m => m.SpeakingEmojiComponent),
+    canActivate: [authGuard]
+  },
+  {
     path: 'lesson/tajweed',
     loadComponent: () => import('./lesson/tajweed-lesson/tajweed-lesson.component').then(m => m.TajweedLessonComponent),
     canActivate: [authGuard]
@@ -32,6 +47,21 @@ export const routes: Routes = [
   {
     path: 'profile',
     loadComponent: () => import('./profile/profile.component').then(m => m.ProfileComponent),
+    canActivate: [authGuard]
+  },
+  {
+    path: 'lip-sync',
+    loadComponent: () => import('./lip-sync-studio/lip-sync-studio.component').then(m => m.LipSyncStudioComponent),
+    canActivate: [authGuard]
+  },
+  {
+    path: 'imam-hiring',
+    loadComponent: () => import('./imam-hiring/imam-hiring.component').then(m => m.ImamHiringComponent),
+    canActivate: [authGuard]
+  },
+  {
+    path: 'live-verification',
+    loadComponent: () => import('./live-verification/live-verification.component').then(m => m.LiveVerificationComponent),
     canActivate: [authGuard]
   }
 ];

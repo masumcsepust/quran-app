@@ -22,6 +22,93 @@ namespace quranapp.API.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("quranapp.API.Entities.ArabicLetter", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("ArabicChar")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)")
+                        .HasColumnName("arabic_char");
+
+                    b.Property<string>("AudioUrl")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("audio_url");
+
+                    b.Property<string>("LetterName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("letter_name");
+
+                    b.Property<string>("VisemeTimelineJson")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("viseme_timeline");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("arabic_letters", "pronunciation");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            ArabicChar = "ا",
+                            AudioUrl = "/assets/audio/alif.mp3",
+                            LetterName = "Alif",
+                            VisemeTimelineJson = "[\n    {\"start\": 0.00, \"end\": 0.13, \"mouth\": \"wide_aa\"},\n    {\"start\": 0.13, \"end\": 0.27, \"mouth\": \"open\"},\n    {\"start\": 0.27, \"end\": 0.41, \"mouth\": \"open\"},\n    {\"start\": 0.41, \"end\": 1.36, \"mouth\": \"idle\"},\n    {\"start\": 1.36, \"end\": 1.41, \"mouth\": \"open\"},\n    {\"start\": 1.41, \"end\": 1.46, \"mouth\": \"open\"},\n    {\"start\": 1.46, \"end\": 1.67, \"mouth\": \"open\"},\n    {\"start\": 1.67, \"end\": 2.07, \"mouth\": \"idle\"},\n    {\"start\": 2.31, \"end\": 2.38, \"mouth\": \"wide_aa\"},\n    {\"start\": 2.63, \"end\": 2.71, \"mouth\": \"idle\"},\n    {\"start\": 3.65, \"end\": 3.70, \"mouth\": \"wide_aa\"},\n    {\"start\": 3.70, \"end\": 3.84, \"mouth\": \"bite\"},\n    {\"start\": 3.84, \"end\": 4.05, \"mouth\": \"open\"},\n    {\"start\": 4.05, \"end\": 4.54, \"mouth\": \"idle\"},\n    {\"start\": 5.88, \"end\": 5.93, \"mouth\": \"wide_aa\"},\n    {\"start\": 5.93, \"end\": 6.07, \"mouth\": \"open\"},\n    {\"start\": 6.07, \"end\": 6.28, \"mouth\": \"open\"},\n    {\"start\": 6.28, \"end\": 6.59, \"mouth\": \"idle\"}\n]"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            ArabicChar = "ب",
+                            AudioUrl = "/assets/audio/ba.mp3",
+                            LetterName = "Ba",
+                            VisemeTimelineJson = "[\n  {\"start\":0.00,\"end\":0.20,\"mouth\":\"idle\"},\n  {\"start\":0.20,\"end\":0.40,\"mouth\":\"round\"},\n  {\"start\":0.40,\"end\":0.80,\"mouth\":\"open\"},\n  {\"start\":0.80,\"end\":1.10,\"mouth\":\"open\"},\n  {\"start\":1.10,\"end\":1.50,\"mouth\":\"idle\"}\n]"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            ArabicChar = "م",
+                            AudioUrl = "/assets/audio/meem.mp3",
+                            LetterName = "Meem",
+                            VisemeTimelineJson = "[\n  {\"start\":0.00,\"end\":0.20,\"mouth\":\"idle\"},\n  {\"start\":0.20,\"end\":0.55,\"mouth\":\"round\"},\n  {\"start\":0.55,\"end\":0.90,\"mouth\":\"idle\"},\n  {\"start\":0.90,\"end\":1.20,\"mouth\":\"open\"},\n  {\"start\":1.20,\"end\":1.60,\"mouth\":\"idle\"}\n]"
+                        },
+                        new
+                        {
+                            Id = 4,
+                            ArabicChar = "ن",
+                            AudioUrl = "/assets/audio/nun.mp3",
+                            LetterName = "Nun",
+                            VisemeTimelineJson = "[\n  {\"start\":0.00,\"end\":0.20,\"mouth\":\"idle\"},\n  {\"start\":0.20,\"end\":0.50,\"mouth\":\"open\"},\n  {\"start\":0.50,\"end\":0.85,\"mouth\":\"wide_aa\"},\n  {\"start\":0.85,\"end\":1.20,\"mouth\":\"idle\"}\n]"
+                        },
+                        new
+                        {
+                            Id = 5,
+                            ArabicChar = "ف",
+                            AudioUrl = "/assets/audio/fa.mp3",
+                            LetterName = "Fa",
+                            VisemeTimelineJson = "[\n  {\"start\":0.00,\"end\":0.20,\"mouth\":\"idle\"},\n  {\"start\":0.20,\"end\":0.45,\"mouth\":\"bite\"},\n  {\"start\":0.45,\"end\":0.80,\"mouth\":\"open\"},\n  {\"start\":0.80,\"end\":1.20,\"mouth\":\"idle\"}\n]"
+                        },
+                        new
+                        {
+                            Id = 6,
+                            ArabicChar = "و",
+                            AudioUrl = "/assets/audio/waw.mp3",
+                            LetterName = "Waw",
+                            VisemeTimelineJson = "[\n  {\"start\":0.00,\"end\":0.20,\"mouth\":\"idle\"},\n  {\"start\":0.20,\"end\":0.55,\"mouth\":\"round\"},\n  {\"start\":0.55,\"end\":0.90,\"mouth\":\"round\"},\n  {\"start\":0.90,\"end\":1.30,\"mouth\":\"open\"},\n  {\"start\":1.30,\"end\":1.70,\"mouth\":\"idle\"}\n]"
+                        });
+                });
+
             modelBuilder.Entity("quranapp.API.Entities.Ayah", b =>
                 {
                     b.Property<int>("Id")
@@ -211,6 +298,243 @@ namespace quranapp.API.Migrations
                         });
                 });
 
+            modelBuilder.Entity("quranapp.API.Entities.ImamApplication", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("ApplicantEmail")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)")
+                        .HasColumnName("applicant_email");
+
+                    b.Property<string>("ApplicantName")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)")
+                        .HasColumnName("applicant_name");
+
+                    b.Property<DateTime>("AppliedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("applied_at");
+
+                    b.Property<string>("CoverLetter")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("cover_letter");
+
+                    b.Property<string>("Phone")
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("phone");
+
+                    b.Property<int>("PostId")
+                        .HasColumnType("integer")
+                        .HasColumnName("post_id");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("status");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PostId");
+
+                    b.ToTable("imam_applications", "hiring");
+                });
+
+            modelBuilder.Entity("quranapp.API.Entities.ImamHiringPost", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("City")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("city");
+
+                    b.Property<string>("ContactEmail")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)")
+                        .HasColumnName("contact_email");
+
+                    b.Property<string>("Country")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("country");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("description");
+
+                    b.Property<bool>("IsActive")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(true)
+                        .HasColumnName("is_active");
+
+                    b.Property<string>("MosqueName")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("mosque_name");
+
+                    b.Property<DateTime>("PostedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("posted_at");
+
+                    b.Property<string>("Requirements")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("requirements");
+
+                    b.Property<string>("SalaryRange")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("salary_range");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("title");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("imam_hiring_posts", "hiring");
+                });
+
+            modelBuilder.Entity("quranapp.API.Entities.ImamPostComment", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("AuthorEmail")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)")
+                        .HasColumnName("author_email");
+
+                    b.Property<string>("AuthorName")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)")
+                        .HasColumnName("author_name");
+
+                    b.Property<string>("Content")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("content");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<int>("PostId")
+                        .HasColumnType("integer")
+                        .HasColumnName("post_id");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PostId");
+
+                    b.ToTable("imam_post_comments", "hiring");
+                });
+
+            modelBuilder.Entity("quranapp.API.Entities.ImamPostReaction", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("ClientId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("client_id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<int>("PostId")
+                        .HasColumnType("integer")
+                        .HasColumnName("post_id");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("type");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PostId", "ClientId", "Type")
+                        .HasDatabaseName("ix_reactions_post_client_type");
+
+                    b.ToTable("imam_post_reactions", "hiring");
+                });
+
+            modelBuilder.Entity("quranapp.API.Entities.ImamPostReview", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<int>("PostId")
+                        .HasColumnType("integer")
+                        .HasColumnName("post_id");
+
+                    b.Property<int>("Rating")
+                        .HasColumnType("integer")
+                        .HasColumnName("rating");
+
+                    b.Property<string>("ReviewText")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("review_text");
+
+                    b.Property<string>("ReviewerName")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)")
+                        .HasColumnName("reviewer_name");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PostId");
+
+                    b.ToTable("imam_post_reviews", "hiring");
+                });
+
             modelBuilder.Entity("quranapp.API.Entities.LearningContent", b =>
                 {
                     b.Property<int>("Id")
@@ -345,6 +669,305 @@ namespace quranapp.API.Migrations
                             Title = "Kha — خ",
                             TitleAr = "الخاء — خ",
                             TitleBn = "খা — خ"
+                        },
+                        new
+                        {
+                            Id = 6,
+                            ArabicText = "أَلِفٌ",
+                            Description = "The first letter: Alif's role as a carrier of hamza, its Madd elongation, and glottal stop.",
+                            DescriptionAr = "الحرف الأول: دور الألف كحامل للهمزة، ومدها، والوقف الحلقي.",
+                            DescriptionBn = "প্রথম অক্ষর: হামজার বাহক হিসেবে আলিফের ভূমিকা, এর মাদ্দ দীর্ঘায়িতকরণ এবং গলনালীয় থামা।",
+                            IsPremium = false,
+                            RewardXp = 15,
+                            Title = "Alif — ا",
+                            TitleAr = "الألف — ا",
+                            TitleBn = "আলিফ — ا"
+                        },
+                        new
+                        {
+                            Id = 7,
+                            ArabicText = "تَاءٌ",
+                            Description = "Dental Ta: articulation from the tip of the tongue, its Idghaam and Ikhfaa contexts.",
+                            DescriptionAr = "التاء الأسنانية: المخرج من طرف اللسان، وأحكام الإدغام والإخفاء.",
+                            DescriptionBn = "দন্ত্য তা: জিহ্বার আগা থেকে উচ্চারণ, এর ইদগাম এবং ইখফা প্রসঙ্গ।",
+                            IsPremium = false,
+                            RewardXp = 20,
+                            Title = "Ta — ت",
+                            TitleAr = "التاء — ت",
+                            TitleBn = "তা — ت"
+                        },
+                        new
+                        {
+                            Id = 8,
+                            ArabicText = "ثَاءٌ",
+                            Description = "Interdental Tha: tongue tip between teeth, its soft sound and Idghaam with Dal and Dhal.",
+                            DescriptionAr = "الثاء بين الأسنانية: طرف اللسان بين الأسنان، وإدغامها مع الدال والذال.",
+                            DescriptionBn = "আন্তদন্ত্য ছা: দাঁতের মধ্যে জিহ্বার আগা, এর মৃদু শব্দ এবং দাল ও ধালের সাথে ইদগাম।",
+                            IsPremium = false,
+                            RewardXp = 20,
+                            Title = "Tha — ث",
+                            TitleAr = "الثاء — ث",
+                            TitleBn = "ছা — ث"
+                        },
+                        new
+                        {
+                            Id = 9,
+                            ArabicText = "جِيمٌ",
+                            Description = "Palatal Jim: correct middle-tongue placement, its Qalqalah, and Madd rules.",
+                            DescriptionAr = "الجيم الشجرية: الوضع الصحيح لوسط اللسان، وقلقلتها، وأحكام المد.",
+                            DescriptionBn = "তালব্য জিম: সঠিক মধ্য-জিহ্বা অবস্থান, এর কলকলাহ এবং মাদ্দ নিয়মাবলী।",
+                            IsPremium = false,
+                            RewardXp = 20,
+                            Title = "Jim — ج",
+                            TitleAr = "الجيم — ج",
+                            TitleBn = "জিম — ج"
+                        },
+                        new
+                        {
+                            Id = 10,
+                            ArabicText = "حَاءٌ",
+                            Description = "Pharyngeal Ha: gentle throat constriction, distinction from Haa (ه) and Kha (خ).",
+                            DescriptionAr = "الحاء الحلقية: الانقباض اللطيف للحلق، والتمييز بينها وبين الهاء والخاء.",
+                            DescriptionBn = "গলনালীয় হা: মৃদু গলনালী সংকোচন, হা (ه) এবং খা (خ) থেকে পার্থক্য।",
+                            IsPremium = true,
+                            RewardXp = 25,
+                            Title = "Ha — ح",
+                            TitleAr = "الحاء — ح",
+                            TitleBn = "হা — ح"
+                        },
+                        new
+                        {
+                            Id = 11,
+                            ArabicText = "دَالٌ",
+                            Description = "Dental Dal: strong tip-of-tongue contact, its Qalqalah and Idghaam rules.",
+                            DescriptionAr = "الدال الأسنانية: الاعتماد القوي لطرف اللسان، وأحكام القلقلة والإدغام.",
+                            DescriptionBn = "দন্ত্য দাল: শক্তিশালী জিহ্বার আগার স্পর্শ, এর কলকলাহ এবং ইদগাম নিয়মাবলী।",
+                            IsPremium = false,
+                            RewardXp = 20,
+                            Title = "Dal — د",
+                            TitleAr = "الدال — د",
+                            TitleBn = "দাল — د"
+                        },
+                        new
+                        {
+                            Id = 12,
+                            ArabicText = "ذَالٌ",
+                            Description = "Interdental Dhal: voiced counterpart of Tha, its Idghaam and usage in Quran.",
+                            DescriptionAr = "الذال بين الأسنانية: المرادف المجهور للثاء، وإدغامها واستخدامها في القرآن.",
+                            DescriptionBn = "আন্তদন্ত্য যাল: ছার কণ্ঠধ্বনিযুক্ত প্রতিরূপ, এর ইদগাম এবং কুরআনে ব্যবহার।",
+                            IsPremium = false,
+                            RewardXp = 20,
+                            Title = "Dhal — ذ",
+                            TitleAr = "الذال — ذ",
+                            TitleBn = "যাল — ذ"
+                        },
+                        new
+                        {
+                            Id = 13,
+                            ArabicText = "رَاءٌ",
+                            Description = "Trill Ra: heavy and light forms (Tafkheem/Tarqeeq), its conditions and Madd elongation.",
+                            DescriptionAr = "الراء المكررة: التفخيم والترقيق وشروطهما، وأحكام المد.",
+                            DescriptionBn = "কম্পনশীল রা: ভারী ও হালকা রূপ (তাফখিম/তারক্বিক), এর শর্তাবলী এবং মাদ্দ দীর্ঘায়িতকরণ।",
+                            IsPremium = false,
+                            RewardXp = 25,
+                            Title = "Ra — ر",
+                            TitleAr = "الراء — ر",
+                            TitleBn = "রা — ر"
+                        },
+                        new
+                        {
+                            Id = 14,
+                            ArabicText = "زَايٌ",
+                            Description = "Sibilant Zay: voiced S-sound, its Idghaam rules and pronunciation precision.",
+                            DescriptionAr = "الزاي الصفيرية: السين المجهورة، وأحكام الإدغام ودقة النطق.",
+                            DescriptionBn = "শিসধ্বনিযুক্ত যায়: কণ্ঠধ্বনিযুক্ত স-শব্দ, এর ইদগাম নিয়মাবলী এবং উচ্চারণ সূক্ষ্মতা।",
+                            IsPremium = false,
+                            RewardXp = 20,
+                            Title = "Zay — ز",
+                            TitleAr = "الزاي — ز",
+                            TitleBn = "যায় — ز"
+                        },
+                        new
+                        {
+                            Id = 15,
+                            ArabicText = "سِينٌ",
+                            Description = "Sibilant Sin: clean S-sound without hissing, Ikhfaa positions and Idghaam.",
+                            DescriptionAr = "السين الصفيرية: صوت السين النقي بلا صفير، ومواضع الإخفاء والإدغام.",
+                            DescriptionBn = "শিসধ্বনিযুক্ত সিন: শিসবিহীন পরিষ্কার স-শব্দ, ইখফা অবস্থান এবং ইদগাম।",
+                            IsPremium = false,
+                            RewardXp = 20,
+                            Title = "Sin — س",
+                            TitleAr = "السين — س",
+                            TitleBn = "সিন — س"
+                        },
+                        new
+                        {
+                            Id = 16,
+                            ArabicText = "شِينٌ",
+                            Description = "Shin: palatal Sh-sound, its spreading quality (Tafashy), and Idghaam rules.",
+                            DescriptionAr = "الشين: صوت الشين الشجري، وصفة التفشي، وأحكام الإدغام.",
+                            DescriptionBn = "শিন: তালব্য শ-শব্দ, এর বিস্তার গুণ (তাফাশি) এবং ইদগাম নিয়মাবলী।",
+                            IsPremium = false,
+                            RewardXp = 20,
+                            Title = "Shin — ش",
+                            TitleAr = "الشين — ش",
+                            TitleBn = "শিন — ش"
+                        },
+                        new
+                        {
+                            Id = 17,
+                            ArabicText = "صَادٌ",
+                            Description = "Emphatic Sad: heavy pharyngealized S, its Tafkheem and distinction from Sin.",
+                            DescriptionAr = "الصاد المطبق: السين المفخمة، وتفخيمها، والتمييز بينها وبين السين.",
+                            DescriptionBn = "জোরালো সোয়াদ: ভারী গলনালীয় স, এর তাফখিম এবং সিন থেকে পার্থক্য।",
+                            IsPremium = true,
+                            RewardXp = 25,
+                            Title = "Sad — ص",
+                            TitleAr = "الصاد — ص",
+                            TitleBn = "সোয়াদ — ص"
+                        },
+                        new
+                        {
+                            Id = 18,
+                            ArabicText = "ضَادٌ",
+                            Description = "The unique Dad: exclusive to Arabic, correct lateral articulation and Tafkheem.",
+                            DescriptionAr = "الضاد الفريدة: خصيصة للعربية، المخرج الجانبي الصحيح والتفخيم.",
+                            DescriptionBn = "অনন্য দোয়াদ: আরবিতে বিশেষ, সঠিক পার্শ্বীয় উচ্চারণ এবং তাফখিম।",
+                            IsPremium = true,
+                            RewardXp = 30,
+                            Title = "Dad — ض",
+                            TitleAr = "الضاد — ض",
+                            TitleBn = "দোয়াদ — ض"
+                        },
+                        new
+                        {
+                            Id = 19,
+                            ArabicText = "طَاءٌ",
+                            Description = "Emphatic Taa: heavy pharyngealized T, its Tafkheem, Qalqalah, and Idghaam.",
+                            DescriptionAr = "الطاء المطبق: التاء المفخمة، وتفخيمها وقلقلتها وإدغامها.",
+                            DescriptionBn = "জোরালো তোয়া: ভারী গলনালীয় ট, এর তাফখিম, কলকলাহ এবং ইদগাম।",
+                            IsPremium = true,
+                            RewardXp = 30,
+                            Title = "Taa — ط",
+                            TitleAr = "الطاء — ط",
+                            TitleBn = "তোয়া — ط"
+                        },
+                        new
+                        {
+                            Id = 20,
+                            ArabicText = "ظَاءٌ",
+                            Description = "Emphatic Dha: pharyngealized interdental, correct heavy pronunciation and Ikhfaa.",
+                            DescriptionAr = "الظاء المطبق: بين الأسنانية المفخمة، والنطق الصحيح الثقيل والإخفاء.",
+                            DescriptionBn = "জোরালো যোয়া: গলনালীয় আন্তদন্ত্য, সঠিক ভারী উচ্চারণ এবং ইখফা।",
+                            IsPremium = true,
+                            RewardXp = 30,
+                            Title = "Dha — ظ",
+                            TitleAr = "الظاء — ظ",
+                            TitleBn = "যোয়া — ظ"
+                        },
+                        new
+                        {
+                            Id = 21,
+                            ArabicText = "غَيْنٌ",
+                            Description = "Velar Ghain: voiced counterpart of Kha, its Tafkheem properties and Madd.",
+                            DescriptionAr = "الغين اللهوية: المرادف المجهور للخاء، وخصائص التفخيم والمد.",
+                            DescriptionBn = "কোমল তালব্য গাইন: খার কণ্ঠধ্বনিযুক্ত প্রতিরূপ, এর তাফখিম গুণাবলী এবং মাদ্দ।",
+                            IsPremium = true,
+                            RewardXp = 25,
+                            Title = "Ghain — غ",
+                            TitleAr = "الغين — غ",
+                            TitleBn = "গাইন — غ"
+                        },
+                        new
+                        {
+                            Id = 22,
+                            ArabicText = "فَاءٌ",
+                            Description = "Labiodental Fa: upper teeth on lower lip, its Idghaam and Ikhfaa contexts.",
+                            DescriptionAr = "الفاء الشفوية الأسنانية: الأسنان العليا على الشفة السفلى، وأحكام الإدغام والإخفاء.",
+                            DescriptionBn = "ওষ্ঠদন্ত্য ফা: উপরের দাঁত নিচের ঠোঁটে, এর ইদগাম এবং ইখফা প্রসঙ্গ।",
+                            IsPremium = false,
+                            RewardXp = 20,
+                            Title = "Fa — ف",
+                            TitleAr = "الفاء — ف",
+                            TitleBn = "ফা — ف"
+                        },
+                        new
+                        {
+                            Id = 23,
+                            ArabicText = "كَافٌ",
+                            Description = "Velar Kaf: back-of-tongue placement, its Idghaam, Ikhfaa, and distinction from Qaf.",
+                            DescriptionAr = "الكاف اللهوية: وضع مؤخر اللسان، وأحكام الإدغام والإخفاء والتمييز بينها وبين القاف.",
+                            DescriptionBn = "কোমল তালব্য কাফ: জিহ্বার পিছনের অবস্থান, এর ইদগাম, ইখফা এবং ক্বাফ থেকে পার্থক্য।",
+                            IsPremium = false,
+                            RewardXp = 20,
+                            Title = "Kaf — ك",
+                            TitleAr = "الكاف — ك",
+                            TitleBn = "কাফ — ك"
+                        },
+                        new
+                        {
+                            Id = 24,
+                            ArabicText = "لَامٌ",
+                            Description = "Lateral Lam: side-of-tongue flow, heavy vs light Lam in Allah's name, and Idghaam.",
+                            DescriptionAr = "اللام الجانبية: جريان الهواء من جانب اللسان، وتفخيم لام لفظ الجلالة وترقيقها، والإدغام.",
+                            DescriptionBn = "পার্শ্বীয় লাম: জিহ্বার পাশ দিয়ে প্রবাহ, আল্লাহ নামে ভারী বনাম হালকা লাম এবং ইদগাম।",
+                            IsPremium = false,
+                            RewardXp = 20,
+                            Title = "Lam — ل",
+                            TitleAr = "اللام — ل",
+                            TitleBn = "লাম — ل"
+                        },
+                        new
+                        {
+                            Id = 25,
+                            ArabicText = "نُونٌ",
+                            Description = "Nasal Nun: Ghunnah rules — Idghaam, Ikhfaa, Iqlaab, and Idhar with all 28 letters.",
+                            DescriptionAr = "النون الغنية: أحكام الغنة — الإدغام والإخفاء والإقلاب والإظهار مع الحروف الثمانية والعشرين.",
+                            DescriptionBn = "নাসিক্য নুন: গুন্নাহ নিয়মাবলী — ইদগাম, ইখফা, ইক্বলাব এবং সব ২৮টি অক্ষরের সাথে ইযহার।",
+                            IsPremium = false,
+                            RewardXp = 25,
+                            Title = "Nun — ن",
+                            TitleAr = "النون — ن",
+                            TitleBn = "নুন — ن"
+                        },
+                        new
+                        {
+                            Id = 26,
+                            ArabicText = "هَاءٌ",
+                            Description = "Light glottal Ha: soft breath sound, Silah rules for Haas in connected recitation.",
+                            DescriptionAr = "الهاء الخفيفة: الصوت النفسي اللطيف، وأحكام الصلة للهاءات في الوصل.",
+                            DescriptionBn = "হালকা গলনালীয় হা: মৃদু শ্বাস শব্দ, সংযুক্ত তিলাওয়াতে হা-এর সিলা নিয়মাবলী।",
+                            IsPremium = false,
+                            RewardXp = 20,
+                            Title = "Ha — ه",
+                            TitleAr = "الهاء — ه",
+                            TitleBn = "হা — ه"
+                        },
+                        new
+                        {
+                            Id = 27,
+                            ArabicText = "وَاوٌ",
+                            Description = "Semi-vowel Waw: consonant vs long vowel role, Madd elongation and Idghaam with Meem.",
+                            DescriptionAr = "الواو شبه الصائت: دورها كصامت وصائت طويل، وأحكام المد والإدغام مع الميم.",
+                            DescriptionBn = "অর্ধ-স্বর ওয়াও: ব্যঞ্জন বনাম দীর্ঘ স্বরের ভূমিকা, মাদ্দ দীর্ঘায়িতকরণ এবং মীমের সাথে ইদগাম।",
+                            IsPremium = false,
+                            RewardXp = 20,
+                            Title = "Waw — و",
+                            TitleAr = "الواو — و",
+                            TitleBn = "ওয়াও — و"
+                        },
+                        new
+                        {
+                            Id = 28,
+                            ArabicText = "يَاءٌ",
+                            Description = "Semi-vowel Ya: consonant vs long vowel role, Madd elongation and Idghaam rules.",
+                            DescriptionAr = "الياء شبه الصائت: دورها كصامت وصائت طويل، وأحكام المد والإدغام.",
+                            DescriptionBn = "অর্ধ-স্বর ইয়া: ব্যঞ্জন বনাম দীর্ঘ স্বরের ভূমিকা, মাদ্দ দীর্ঘায়িতকরণ এবং ইদগাম নিয়মাবলী।",
+                            IsPremium = false,
+                            RewardXp = 20,
+                            Title = "Ya — ي",
+                            TitleAr = "الياء — ي",
+                            TitleBn = "ইয়া — ي"
                         });
                 });
 
@@ -758,6 +1381,50 @@ namespace quranapp.API.Migrations
                     b.Navigation("Surah");
                 });
 
+            modelBuilder.Entity("quranapp.API.Entities.ImamApplication", b =>
+                {
+                    b.HasOne("quranapp.API.Entities.ImamHiringPost", "Post")
+                        .WithMany("Applications")
+                        .HasForeignKey("PostId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Post");
+                });
+
+            modelBuilder.Entity("quranapp.API.Entities.ImamPostComment", b =>
+                {
+                    b.HasOne("quranapp.API.Entities.ImamHiringPost", "Post")
+                        .WithMany("Comments")
+                        .HasForeignKey("PostId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Post");
+                });
+
+            modelBuilder.Entity("quranapp.API.Entities.ImamPostReaction", b =>
+                {
+                    b.HasOne("quranapp.API.Entities.ImamHiringPost", "Post")
+                        .WithMany("Reactions")
+                        .HasForeignKey("PostId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Post");
+                });
+
+            modelBuilder.Entity("quranapp.API.Entities.ImamPostReview", b =>
+                {
+                    b.HasOne("quranapp.API.Entities.ImamHiringPost", "Post")
+                        .WithMany("Reviews")
+                        .HasForeignKey("PostId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Post");
+                });
+
             modelBuilder.Entity("quranapp.API.Entities.ProgressTrack", b =>
                 {
                     b.HasOne("quranapp.API.Entities.User", null)
@@ -776,6 +1443,17 @@ namespace quranapp.API.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_user_progress_user");
+                });
+
+            modelBuilder.Entity("quranapp.API.Entities.ImamHiringPost", b =>
+                {
+                    b.Navigation("Applications");
+
+                    b.Navigation("Comments");
+
+                    b.Navigation("Reactions");
+
+                    b.Navigation("Reviews");
                 });
 
             modelBuilder.Entity("quranapp.API.Entities.Surah", b =>

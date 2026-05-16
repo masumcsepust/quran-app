@@ -168,6 +168,12 @@
         </div>
       </div>
 
+      <!-- ── Phonics Player (separate section) ── -->
+      <app-phonics-player
+        [arabicChar]="selectedLesson().arabicChar"
+        [letterName]="selectedLesson().name"
+      />
+
       <!-- Error -->
       @if (errorMessage()) {
         <div class="error-banner">{{ errorMessage() }}</div>

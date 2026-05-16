@@ -1,0 +1,206 @@
+<div class="phonics-card">
+
+  <!-- ── Header ────────────────────────────────────────────────────────────── -->
+  <div class="phonics-header">
+    <span class="phonics-tag">Free · Phonics</span>
+    <div class="letter-display">
+      <span class="arabic-letter">{{ arabicChar }}</span>
+      <div class="letter-info">
+        <span class="letter-name">{{ letterName }}</span>
+        <span class="letter-phonetic">/{{ phoneticSound }}/</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Character stage ───────────────────────────────────────────────────── -->
+  <div class="character-stage">
+
+    @if (isPlaying()) {
+      <div class="sound-rings" aria-hidden="true">
+        <div class="ring ring-1"></div>
+        <div class="ring ring-2"></div>
+        <div class="ring ring-3"></div>
+      </div>
+    }
+
+    <svg
+      class="character-svg"
+      viewBox="0 0 200 250"
+      xmlns="http://www.w3.org/2000/svg"
+      role="img"
+      aria-label="Animated Arabic phonics character"
+    >
+      <defs>
+        <radialGradient id="bg-glow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%"   stop-color="#E8F5E9" stop-opacity="0.9"/>
+          <stop offset="100%" stop-color="#E8F5E9" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+
+      <circle cx="100" cy="125" r="108" fill="url(#bg-glow)"/>
+
+      <!-- Shirt -->
+      <path d="M 0 245 L 0 215 Q 42 202 80 210 L 100 224 L 120 210 Q 158 202 200 215 L 200 245 Z" fill="#006747"/>
+      <path d="M 80 210 L 100 224 L 120 210 Q 105 204 100 202 Q 95 204 80 210 Z" fill="#004d33"/>
+
+      <!-- Neck -->
+      <rect x="84" y="196" width="32" height="22" rx="9" fill="#F5C09A"/>
+
+      <g class="character-body">
+        <!-- Head -->
+        <circle cx="100" cy="118" r="84" fill="#F5C09A"/>
+
+        <!-- Kufi hat -->
+        <path d="M 26 73 Q 25 21 100 19 Q 175 21 174 73" fill="#005838"/>
+        <ellipse cx="100" cy="73" rx="74" ry="19" fill="#006747"/>
+        <path d="M 26 73 Q 100 86 174 73" stroke="#D4AF37" stroke-width="3" fill="none"/>
+        <path d="M 44 54 Q 100 45 156 54" stroke="#007a55" stroke-width="1.5" fill="none" opacity="0.65"/>
+
+        <!-- Ears -->
+        <ellipse cx="16"  cy="118" rx="13" ry="18" fill="#EDB48E"/>
+        <ellipse cx="16"  cy="118" rx="8"  ry="11" fill="#E0A07C" opacity="0.5"/>
+        <ellipse cx="184" cy="118" rx="13" ry="18" fill="#EDB48E"/>
+        <ellipse cx="184" cy="118" rx="8"  ry="11" fill="#E0A07C" opacity="0.5"/>
+
+        <!-- Eyebrows -->
+        <path d="M 62 87 Q 74 79 87 84" stroke="#7B4B2A" stroke-width="4" stroke-linecap="round" fill="none"
+          [class.eyebrow-raised]="isPlaying()"/>
+        <path d="M 113 84 Q 126 79 138 87" stroke="#7B4B2A" stroke-width="4" stroke-linecap="round" fill="none"
+          [class.eyebrow-raised]="isPlaying()"/>
+
+        <!-- Left eye -->
+        <g class="eye-group eye-left">
+          <ellipse cx="76" cy="104" rx="14" ry="15" fill="white"/>
+          <circle  cx="76" cy="106" r="9.5" fill="#3D2B1F"/>
+          <circle  cx="77" cy="106" r="5.5" fill="#110C08"/>
+          <circle  cx="80" cy="101" r="3.5" fill="white"/>
+        </g>
+
+        <!-- Right eye -->
+        <g class="eye-group eye-right">
+          <ellipse cx="124" cy="104" rx="14" ry="15" fill="white"/>
+          <circle  cx="124" cy="106" r="9.5" fill="#3D2B1F"/>
+          <circle  cx="125" cy="106" r="5.5" fill="#110C08"/>
+          <circle  cx="128" cy="101" r="3.5" fill="white"/>
+        </g>
+
+        <!-- Blush -->
+        <ellipse cx="50"  cy="126" rx="18" ry="10" fill="#FF9B7C" opacity="0.45"/>
+        <ellipse cx="150" cy="126" rx="18" ry="10" fill="#FF9B7C" opacity="0.45"/>
+
+        <!-- Nose -->
+        <path d="M 95 132 Q 100 140 105 132" stroke="#C87848" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+        <circle cx="93"  cy="131" r="2.5" fill="#C87848" opacity="0.4"/>
+        <circle cx="107" cy="131" r="2.5" fill="#C87848" opacity="0.4"/>
+
+        <!-- ── Mouth — driven by real viseme timeline ── -->
+        @switch (currentViseme()) {
+
+          @case ('idle') {
+            <!-- Neutral closed mouth -->
+            <path d="M 83 155 Q 100 166 117 155"
+              stroke="#C07848" stroke-width="3" stroke-linecap="round" fill="none"/>
+          }
+
+          @case ('open') {
+            <!-- Slightly open: Ah / soft vowel -->
+            <path d="M 85 153 Q 100 148 115 153 Q 117 164 100 167 Q 83 164 85 153 Z" fill="#C07848"/>
+            <ellipse cx="100" cy="158" rx="11" ry="8" fill="#8B2020"/>
+            <path d="M 90 155 L 110 155" stroke="white" stroke-width="2" stroke-linecap="round"/>
+          }
+
+          @case ('wide_aa') {
+            <!-- Wide open: long Aa sound -->
+            <path d="M 78 150 Q 100 145 122 150 Q 127 170 100 174 Q 73 170 78 150 Z" fill="#B06030"/>
+            <ellipse cx="100" cy="162" rx="20" ry="15" fill="#6B1515"/>
+            <path d="M 84 152 L 116 152" stroke="white" stroke-width="3" stroke-linecap="round"/>
+            <path d="M 87 170 L 113 170" stroke="white" stroke-width="2.5" stroke-linecap="round" opacity="0.8"/>
+            <ellipse cx="100" cy="172" rx="11" ry="5" fill="#CC4444" opacity="0.55"/>
+          }
+
+          @case ('round') {
+            <!-- Round/puckered: Waw / Ba / Oo -->
+            <ellipse cx="100" cy="160" rx="14" ry="14" fill="#B06030"/>
+            <ellipse cx="100" cy="160" rx="9"  ry="9"  fill="#7B1515"/>
+            <ellipse cx="100" cy="160" rx="14" ry="14" fill="none" stroke="#8B4828" stroke-width="3"/>
+          }
+
+          @case ('bite') {
+            <!-- Bite: F / V sound -->
+            <path d="M 68 155 Q 100 165 132 155 Q 100 172 68 155" fill="#E8A090"/>
+            <rect x="76" y="147" width="48" height="10" rx="4" fill="white" stroke="#D0D0D0" stroke-width="1"/>
+            <path d="M 72 152 Q 100 158 128 152" stroke="#C0836A" stroke-width="2" fill="none" stroke-linecap="round"/>
+          }
+
+        }
+
+      </g>
+    </svg>
+
+  </div>
+
+  <!-- ── Hidden audio element ───────────────────────────────────────────────── -->
+  <audio
+    #audioEl
+    [src]="audioSrc()"
+    (timeupdate)="onTimeUpdate()"
+    (ended)="onAudioEnded()"
+  ></audio>
+
+  <!-- ── Viseme indicator dots ──────────────────────────────────────────────── -->
+  <div class="viseme-dots" role="status">
+    <span class="vdot" [class.vdot--active]="currentViseme() === 'idle'"    title="idle">😐</span>
+    <span class="vdot" [class.vdot--active]="currentViseme() === 'open'"    title="open">😮</span>
+    <span class="vdot" [class.vdot--active]="currentViseme() === 'wide_aa'" title="wide aa">😲</span>
+    <span class="vdot" [class.vdot--active]="currentViseme() === 'round'"   title="round">😗</span>
+    <span class="vdot" [class.vdot--active]="currentViseme() === 'bite'"    title="bite">😬</span>
+  </div>
+
+  <!-- ── Play button ────────────────────────────────────────────────────────── -->
+  <div class="controls">
+
+    @if (isLoading()) {
+      <div class="play-loading">
+        <div class="loading-ring"></div>
+      </div>
+    } @else if (noAudio()) {
+      <div class="no-audio-msg">No audio available for this letter yet</div>
+    } @else {
+      <button
+        class="play-btn"
+        [class.play-btn--playing]="isPlaying()"
+        (click)="play()"
+        [disabled]="isPlaying()"
+        [attr.aria-label]="isPlaying() ? 'Playing pronunciation' : 'Play pronunciation'"
+      >
+        @if (isPlaying()) {
+          <svg viewBox="0 0 24 24" fill="white" width="28" height="28" aria-hidden="true">
+            <rect x="6" y="5" width="4" height="14" rx="1.5"/>
+            <rect x="14" y="5" width="4" height="14" rx="1.5"/>
+          </svg>
+        } @else {
+          <svg viewBox="0 0 24 24" fill="white" width="28" height="28" aria-hidden="true">
+            <polygon points="5,3 19,12 5,21"/>
+          </svg>
+        }
+      </button>
+    }
+
+    <span class="play-label">
+      @if (isLoading()) { Loading… }
+      @else if (noAudio()) { — }
+      @else if (isPlaying()) { Playing… }
+      @else if (hasPlayed()) { Play Again }
+      @else { Play Pronunciation }
+    </span>
+  </div>
+
+  <!-- ── Phonetic hint ──────────────────────────────────────────────────────── -->
+  <div class="phonetic-hint">
+    <span class="hint-label">Say it out loud:</span>
+    <span class="hint-phonetic">"{{ phoneticSound }}"</span>
+    <span class="hint-sep">·</span>
+    <span class="hint-arabic">{{ arabicChar }}</span>
+  </div>
+
+</div>

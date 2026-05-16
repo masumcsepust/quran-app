@@ -1,0 +1,279 @@
+<div class="studio-page">
+
+  <!-- ── Sidebar ──────────────────────────────────────────────────────── -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <a routerLink="/dashboard" class="back-btn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <polyline points="15 18 9 12 15 6"/>
+        </svg>
+      </a>
+      <div>
+        <div class="sidebar-title">Lip Sync Studio</div>
+        <div class="sidebar-sub">Powered by Rhubarb</div>
+      </div>
+    </div>
+
+    <!-- Letter picker -->
+    <div class="section-label">Target Letter</div>
+    <div class="letter-list">
+      @for (l of letters(); track l.id) {
+        <button
+          class="letter-btn"
+          [class.letter-btn--active]="selectedId() === l.id"
+          (click)="selectedId.set(l.id)"
+        >
+          <span class="lb-char">{{ l.arabicChar }}</span>
+          <span class="lb-name">{{ l.letterName }}</span>
+        </button>
+      }
+      @if (!letters().length) {
+        @for (i of [1,2,3,4,5,6]; track i) {
+          <div class="lb-skel"></div>
+        }
+      }
+    </div>
+
+    <!-- Viseme legend -->
+    <div class="section-label" style="margin-top:auto; padding-top:20px">Viseme Map</div>
+    <div class="legend">
+      @for (key of visemeKeys; track key) {
+        <div class="legend-row">
+          <span class="legend-dot" [style.background]="visemeFrameColor(key)"></span>
+          <span class="legend-emoji">{{ visemeEmoji(key) }}</span>
+          <span class="legend-label">{{ key }}</span>
+        </div>
+      }
+    </div>
+  </aside>
+
+  <!-- ── Main ─────────────────────────────────────────────────────────── -->
+  <main class="main">
+
+    <!-- Page heading -->
+    <div class="page-heading">
+      <div class="heading-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
+          <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+          <line x1="12" y1="19" x2="12" y2="23"/>
+          <line x1="8" y1="23" x2="16" y2="23"/>
+        </svg>
+      </div>
+      <div>
+        <h1 class="heading-title">Rhubarb Lip Sync Studio</h1>
+        <p class="heading-sub">Upload audio → AI generates viseme timeline → save to letter</p>
+      </div>
+      <div class="rhubarb-badge">
+        <svg viewBox="0 0 24 24" fill="currentColor" width="12" height="12">
+          <circle cx="12" cy="12" r="10"/>
+        </svg>
+        Rhubarb v1.13
+      </div>
+    </div>
+
+    <!-- ── Step 1: Upload ─────────────────────────────────────────────── -->
+    <div class="step-card">
+      <div class="step-num">01</div>
+      <div class="step-body">
+        <h2 class="step-title">Upload Audio</h2>
+        <p class="step-desc">MP3, WAV, OGG, FLAC or M4A — max 20 MB</p>
+
+        <!-- Drop zone -->
+        <div
+          class="drop-zone"
+          [class.drop-zone--over]="dragOver()"
+          [class.drop-zone--loaded]="audioFile() !== null"
+          (click)="fileInputRef?.nativeElement?.click()"
+          (drop)="onDrop($event)"
+          (dragover)="onDragOver($event)"
+          (dragleave)="onDragLeave()"
+        >
+          <input #fileInput type="file" accept=".mp3,.wav,.ogg,.flac,.m4a" style="display:none" (change)="onFilePick($event)"/>
+
+          @if (audioFile()) {
+            <svg class="dz-icon dz-icon--ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+              <polyline points="22 4 12 14.01 9 11.01"/>
+            </svg>
+            <div class="dz-filename">{{ audioFile()!.name }}</div>
+            <div class="dz-hint">Click to replace</div>
+          } @else {
+            <svg class="dz-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="17 8 12 3 7 8"/>
+              <line x1="12" y1="3" x2="12" y2="15"/>
+            </svg>
+            <div class="dz-text">Drop audio file here</div>
+            <div class="dz-hint">or click to browse</div>
+          }
+        </div>
+
+        <!-- Native audio player (hidden controls) -->
+        @if (audioSrc()) {
+          <audio
+            #audioEl
+            [src]="audioSrc()"
+            (play)="onPlay()"
+            (pause)="onPause()"
+            (timeupdate)="onTimeUpdate()"
+            (ended)="onEnded()"
+            (loadedmetadata)="onLoadedMetadata()"
+          ></audio>
+        }
+      </div>
+    </div>
+
+    <!-- ── Step 2: Analyze ────────────────────────────────────────────── -->
+    <div class="step-card" [class.step-card--disabled]="!audioFile()">
+      <div class="step-num">02</div>
+      <div class="step-body">
+        <h2 class="step-title">Generate Visemes</h2>
+        <p class="step-desc">Rhubarb analyzes the audio and outputs mouth-shape timings</p>
+
+        <button
+          class="analyze-btn"
+          [disabled]="!canAnalyze()"
+          [class.analyze-btn--loading]="isAnalyzing()"
+          (click)="analyze()"
+        >
+          @if (isAnalyzing()) {
+            <span class="spin-ring"></span>
+            Analyzing with Rhubarb…
+          } @else {
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polygon points="5 3 19 12 5 21"/>
+            </svg>
+            Run Rhubarb Analysis
+          }
+        </button>
+
+        @if (analyzeError()) {
+          <div class="alert alert--error">{{ analyzeError() }}</div>
+        }
+      </div>
+    </div>
+
+    <!-- ── Result: Preview + Timeline ────────────────────────────────── -->
+    @if (result(); as r) {
+
+      <!-- Face preview -->
+      <div class="preview-card">
+        <div class="preview-hero">
+          <!-- Glow -->
+          <div class="preview-glow" [class.preview-glow--playing]="isPlaying()" [style.background]="'radial-gradient(circle, ' + visemeColor() + '44 0%, transparent 70%)'"></div>
+
+          <!-- Mouth display -->
+          <div class="mouth-display">
+            <span class="mouth-emoji">{{ currentEmoji() }}</span>
+          </div>
+
+          <!-- Viseme badge -->
+          <div class="viseme-badge" [style.border-color]="visemeColor()" [style.color]="visemeColor()">
+            <span class="vb-dot" [style.background]="visemeColor()"></span>
+            {{ currentViseme() }}
+          </div>
+        </div>
+
+        <!-- Custom player controls -->
+        <div class="player-controls">
+          <button class="play-btn" [class.play-btn--active]="isPlaying()" (click)="togglePlay()">
+            @if (isPlaying()) {
+              <svg viewBox="0 0 24 24" fill="currentColor" width="18" height="18"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>
+            } @else {
+              <svg viewBox="0 0 24 24" fill="currentColor" width="18" height="18"><polygon points="5 3 19 12 5 21"/></svg>
+            }
+          </button>
+          <div class="seek-track" (click)="seek($event)">
+            <div class="seek-fill" [style.width.%]="progress()"></div>
+          </div>
+          <span class="time-str">{{ timeStr() }} / {{ durStr() }}</span>
+        </div>
+      </div>
+
+      <!-- Timeline visualization -->
+      <div class="timeline-card">
+        <div class="tl-head">
+          <span class="tl-title">Viseme Timeline</span>
+          <div class="tl-meta">
+            <span>{{ r.frameCount }} frames</span>
+            <span>{{ r.duration.toFixed(2) }}s</span>
+          </div>
+        </div>
+
+        <div class="tl-track">
+          @for (frame of r.mouthCues; track frame.start) {
+            <div
+              class="tl-seg"
+              [style.flex]="frame.end - frame.start"
+              [style.background]="visemeFrameColor(frame.mouth)"
+              [class.tl-seg--active]="currentViseme() === frame.mouth && isPlaying()"
+              [title]="frame.mouth + ' · ' + frame.start.toFixed(3) + '–' + frame.end.toFixed(3) + 's'"
+            ></div>
+          }
+        </div>
+
+        <!-- Frame table (first 12) -->
+        <div class="frame-table">
+          <div class="ft-head">
+            <span>Start</span><span>End</span><span>Mouth</span><span>Emoji</span>
+          </div>
+          @for (f of r.mouthCues.slice(0, 12); track f.start) {
+            <div class="ft-row">
+              <span class="ft-time">{{ f.start.toFixed(3) }}s</span>
+              <span class="ft-time">{{ f.end.toFixed(3) }}s</span>
+              <span class="ft-mouth" [style.color]="visemeFrameColor(f.mouth)">{{ f.mouth }}</span>
+              <span>{{ visemeEmoji(f.mouth) }}</span>
+            </div>
+          }
+          @if (r.mouthCues.length > 12) {
+            <div class="ft-more">+{{ r.mouthCues.length - 12 }} more frames…</div>
+          }
+        </div>
+      </div>
+
+      <!-- ── Step 3: Save ─────────────────────────────────────────────── -->
+      <div class="step-card" [class.step-card--disabled]="!selectedId()">
+        <div class="step-num">03</div>
+        <div class="step-body">
+          <h2 class="step-title">Save to Letter</h2>
+          <p class="step-desc">
+            @if (selectedLetter()) {
+              Saving {{ r.frameCount }} frames to
+              <strong>{{ selectedLetter()!.letterName }} ({{ selectedLetter()!.arabicChar }})</strong>
+            } @else {
+              Select a letter in the sidebar first
+            }
+          </p>
+
+          <button
+            class="save-btn"
+            [disabled]="!canSave()"
+            [class.save-btn--loading]="isSaving()"
+            (click)="save()"
+          >
+            @if (isSaving()) {
+              <span class="spin-ring"></span>
+              Saving…
+            } @else {
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
+                <polyline points="17 21 17 13 7 13 7 21"/>
+                <polyline points="7 3 7 8 15 8"/>
+              </svg>
+              Save Viseme Data
+            }
+          </button>
+
+          @if (saveMsg()) {
+            <div class="alert" [class.alert--ok]="saveMsgType() === 'ok'" [class.alert--error]="saveMsgType() === 'err'">
+              {{ saveMsg() }}
+            </div>
+          }
+        </div>
+      </div>
+
+    }<!-- end @if result -->
+
+  </main>
+</div>

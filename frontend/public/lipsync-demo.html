@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🎙️ Lip-Sync Emoji · Audio-Synchronized Speaking Demo</title>
+  <style>
+    /* ── Reset & base ──────────────────────────────────────────────────────── */
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      min-height: 100vh;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: #0d0d1a;
+      background-image:
+        radial-gradient(ellipse at 15% 15%, rgba(88,101,242,0.18) 0%, transparent 55%),
+        radial-gradient(ellipse at 85% 80%, rgba(0,200,160,0.14) 0%, transparent 50%);
+      color: #c8c8d8;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 44px 20px 72px;
+      gap: 0;
+    }
+
+    /* ── Page header ────────────────────────────────────────────────────────── */
+    header {
+      text-align: center;
+      margin-bottom: 36px;
+    }
+
+    header h1 {
+      font-size: 1.875rem;
+      font-weight: 800;
+      color: #ffffff;
+      letter-spacing: -0.5px;
+    }
+
+    header p {
+      font-size: 0.75rem;
+      color: rgba(255,255,255,0.35);
+      margin-top: 6px;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+    }
+
+    /* ── Card ───────────────────────────────────────────────────────────────── */
+    .card {
+      background: rgba(255,255,255,0.035);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 28px;
+      padding: 40px 44px 36px;
+      max-width: 620px;
+      width: 100%;
+      box-shadow:
+        0 28px 80px rgba(0,0,0,0.55),
+        inset 0 1px 0 rgba(255,255,255,0.06);
+    }
+
+    /* ── Emoji stage ────────────────────────────────────────────────────────── */
+    .emoji-stage {
+      position: relative;
+      height: 210px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 10px;
+    }
+
+    /* Pulse rings — activated by .speaking on <body> */
+    .ring {
+      position: absolute;
+      border-radius: 50%;
+      border: 2px solid rgba(88,200,160,0.22);
+      opacity: 0;
+      pointer-events: none;
+    }
+    .ring-1 { width: 168px; height: 168px; }
+    .ring-2 { width: 218px; height: 218px; }
+    .ring-3 { width: 268px; height: 268px; }
+
+    body.speaking .ring-1 { animation: ripple 1.7s ease-out infinite 0.0s; }
+    body.speaking .ring-2 { animation: ripple 1.7s ease-out infinite 0.35s; }
+    body.speaking .ring-3 { animation: ripple 1.7s ease-out infinite 0.70s; }
+
+    @keyframes ripple {
+      0%   { transform: scale(0.80); opacity: 0.65; }
+      100% { transform: scale(1.12); opacity: 0;    }
+    }
+
+    /* The emoji itself */
+    #emojiDisplay {
+      font-size: 120px;
+      line-height: 1;
+      position: relative;
+      z-index: 2;
+      user-select: none;
+      cursor: default;
+      filter: drop-shadow(0 6px 18px rgba(0,0,0,0.55));
+    }
+
+    /* Pop animation — re-triggered on every viseme change */
+    #emojiDisplay.pop {
+      animation: pop 0.20s cubic-bezier(0.34,1.56,0.64,1) both;
+    }
+    @keyframes pop {
+      from { transform: scale(0.78); }
+      to   { transform: scale(1);    }
+    }
+
+    /* ── Viseme badge ────────────────────────────────────────────────────────── */
+    .viseme-label {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 30px;
+    }
+
+    #visemeBadge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.6875rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1.6px;
+      padding: 6px 18px;
+      border-radius: 20px;
+      border: 1.5px solid rgba(255,255,255,0.1);
+      background: rgba(255,255,255,0.05);
+      color: #888;
+      transition: color 0.25s, border-color 0.25s;
+    }
+
+    #visemeDot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #888;
+      transition: background 0.25s;
+      flex-shrink: 0;
+    }
+
+    /* ── Audio section ───────────────────────────────────────────────────────── */
+    .audio-section {
+      background: rgba(255,255,255,0.025);
+      border: 1px solid rgba(255,255,255,0.065);
+      border-radius: 16px;
+      padding: 16px 20px 14px;
+      margin-bottom: 18px;
+    }
+
+    .audio-section-label {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.625rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      color: rgba(255,255,255,0.3);
+      margin-bottom: 10px;
+    }
+
+    .live-dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: #4ade80;
+      animation: blink-dot 2s ease-in-out infinite;
+      flex-shrink: 0;
+    }
+    @keyframes blink-dot { 0%,100% { opacity:1; } 50% { opacity:0.15; } }
+
+    /* HTML5 audio element — styled as dark */
+    audio {
+      width: 100%;
+      height: 40px;
+      border-radius: 8px;
+      outline: none;
+      accent-color: #58a6ff;
+    }
+
+    .audio-hint {
+      margin-top: 9px;
+      font-size: 0.6625rem;
+      color: rgba(255,255,255,0.25);
+      line-height: 1.5;
+    }
+
+    .audio-hint code {
+      font-family: 'Courier New', monospace;
+      background: rgba(255,255,255,0.07);
+      color: rgba(255,200,100,0.9);
+      padding: 1px 6px;
+      border-radius: 4px;
+    }
+
+    /* ── OR divider ──────────────────────────────────────────────────────────── */
+    .or-divider {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.6875rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: rgba(255,255,255,0.18);
+      margin-bottom: 16px;
+    }
+    .or-divider::before,
+    .or-divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: rgba(255,255,255,0.07);
+    }
+
+    /* ── Demo mode button ────────────────────────────────────────────────────── */
+    #demoBtn {
+      width: 100%;
+      padding: 15px 20px;
+      background: linear-gradient(135deg, #5865F2 0%, #7c3aed 100%);
+      border: none;
+      border-radius: 14px;
+      color: #fff;
+      font-size: 0.9375rem;
+      font-weight: 700;
+      font-family: inherit;
+      letter-spacing: 0.2px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      box-shadow: 0 6px 22px rgba(88,101,242,0.42);
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+      margin-bottom: 30px;
+    }
+    #demoBtn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 30px rgba(88,101,242,0.58);
+    }
+    #demoBtn:disabled        { cursor: not-allowed; opacity: 0.6; }
+    #demoBtn.is-stop         { background: linear-gradient(135deg,#ef4444,#b91c1c); box-shadow: 0 6px 22px rgba(239,68,68,0.4); }
+    #demoBtn.is-stop:hover   { box-shadow: 0 10px 30px rgba(239,68,68,0.56); }
+
+    /* ── Section label (reusable) ────────────────────────────────────────────── */
+    .sect-label {
+      font-size: 0.625rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      color: rgba(255,255,255,0.28);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* ── Timeline visualization ───────────────────────────────────────────────── */
+    .timeline-wrap { margin-bottom: 28px; }
+
+    .timeline-bar {
+      position: relative;
+      height: 36px;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.055);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .tl-block {
+      position: absolute;
+      top: 4px;
+      height: 28px;
+      border-radius: 5px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.5rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: rgba(255,255,255,0.8);
+      overflow: hidden;
+      transition: filter 0.2s;
+    }
+    .tl-block.tl-active { filter: brightness(1.5); }
+
+    /* Playhead */
+    .playhead {
+      position: absolute;
+      top: 0; bottom: 0;
+      width: 2px;
+      background: rgba(255,255,255,0.88);
+      border-radius: 1px;
+      box-shadow: 0 0 8px rgba(255,255,255,0.6);
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    .time-readout {
+      margin-top: 7px;
+      font-size: 0.625rem;
+      font-family: 'Courier New', monospace;
+      color: rgba(255,255,255,0.28);
+      text-align: right;
+    }
+
+    /* ── Viseme palette ───────────────────────────────────────────────────────── */
+    .palette-wrap { margin-bottom: 28px; }
+
+    .palette-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+    }
+
+    .pal-item {
+      background: rgba(255,255,255,0.035);
+      border: 1.5px solid rgba(255,255,255,0.065);
+      border-radius: 12px;
+      padding: 12px 6px 10px;
+      text-align: center;
+      transition: border-color 0.22s, background 0.22s, box-shadow 0.22s;
+    }
+    .pal-item.pal-active {
+      background: rgba(255,255,255,0.075);
+    }
+
+    .pal-emoji { font-size: 1.875rem; line-height: 1; display: block; margin-bottom: 6px; }
+    .pal-name  { font-size: 0.5625rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; }
+    .pal-sound { font-size: 0.4875rem; color: rgba(255,255,255,0.22); margin-top: 3px; line-height: 1.4; }
+
+    /* ── JSON viewer ──────────────────────────────────────────────────────────── */
+    .json-wrap {
+      border-top: 1px solid rgba(255,255,255,0.055);
+      padding-top: 22px;
+    }
+
+    #jsonViewer {
+      background: rgba(0,0,0,0.35);
+      border: 1px solid rgba(255,255,255,0.055);
+      border-radius: 12px;
+      padding: 18px 20px;
+      font-family: 'Courier New', monospace;
+      font-size: 0.8125rem;
+      line-height: 1.8;
+      overflow-x: auto;
+      white-space: pre;
+      color: #a0b0c8;
+    }
+
+    /* ── Responsive ───────────────────────────────────────────────────────────── */
+    @media (max-width: 520px) {
+      .card { padding: 28px 20px 24px; }
+      #emojiDisplay { font-size: 96px; }
+      .palette-grid { grid-template-columns: repeat(5,1fr); gap: 5px; }
+      .pal-emoji { font-size: 1.5rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>🎙️ Lip-Sync Emoji</h1>
+    <p>Audio-Synchronized Speaking Demo &nbsp;·&nbsp; Rhubarb JSON Timeline</p>
+  </header>
+
+  <div class="card">
+
+    <!-- ── Emoji stage ─────────────────────────────────────────────────────── -->
+    <div class="emoji-stage">
+      <div class="ring ring-1"></div>
+      <div class="ring ring-2"></div>
+      <div class="ring ring-3"></div>
+      <div id="emojiDisplay" role="img" aria-live="polite" aria-label="Current mouth shape">😐</div>
+    </div>
+
+    <!-- Current viseme badge -->
+    <div class="viseme-label">
+      <span id="visemeBadge">
+        <span id="visemeDot"></span>
+        <span id="visemeText">idle</span>
+      </span>
+    </div>
+
+    <!-- ── HTML5 Audio Player ──────────────────────────────────────────────── -->
+    <div class="audio-section">
+      <div class="audio-section-label">
+        <span class="live-dot"></span>
+        Audio Source — synced via <code style="font-size:0.55rem;background:none;color:inherit;padding:0">timeupdate</code> event
+      </div>
+
+      <!--
+        ┌──────────────────────────────────────────────────────────────────┐
+        │  AUDIO SETUP INSTRUCTIONS                                        │
+        │  Replace "your-audio-file.mp3" with the path to your audio.     │
+        │  Local file: <source src="speech.mp3" type="audio/mpeg">        │
+        │  Remote URL: <source src="https://…/speech.mp3" …>             │
+        │                                                                  │
+        │  The viseme timeline below is calibrated for a 10-second clip.  │
+        │  Adjust the VISEME_TIMELINE array timestamps to match yours.    │
+        └──────────────────────────────────────────────────────────────────┘
+      -->
+      <audio id="audioPlayer" controls>
+        <source src="your-audio-file.mp3" type="audio/mpeg" />
+        Your browser does not support the HTML5 audio element.
+      </audio>
+
+      <p class="audio-hint">
+        Replace <code>your-audio-file.mp3</code> with your audio path.
+        The lip-sync activates automatically when audio plays.
+      </p>
+    </div>
+
+    <!-- ── OR divider ─────────────────────────────────────────────────────── -->
+    <div class="or-divider">or</div>
+
+    <!-- ── Demo Mode button ───────────────────────────────────────────────── -->
+    <button id="demoBtn" aria-label="Run demo mode">
+      <span id="demoBtnIcon">▶</span>
+      <span id="demoBtnText">Run Demo Mode &nbsp;—&nbsp; No Audio Required</span>
+    </button>
+
+    <!-- ── Timeline visualization ─────────────────────────────────────────── -->
+    <div class="timeline-wrap">
+      <p class="sect-label">📊 Viseme Timeline</p>
+      <div class="timeline-bar" id="timelineBar">
+        <!-- Blocks injected by JS below -->
+        <div class="playhead" id="playhead" style="left:0%"></div>
+      </div>
+      <div class="time-readout" id="timeReadout">0.000 s &nbsp;/&nbsp; 10.000 s</div>
+    </div>
+
+    <!-- ── Viseme palette ─────────────────────────────────────────────────── -->
+    <div class="palette-wrap">
+      <p class="sect-label">🗂️ Viseme Map</p>
+      <div class="palette-grid" id="paletteGrid"></div>
+    </div>
+
+    <!-- ── JSON viewer ────────────────────────────────────────────────────── -->
+    <div class="json-wrap">
+      <p class="sect-label" style="margin-bottom:10px">📋 Current Viseme Frame &nbsp;—&nbsp; Simulated Rhubarb JSON</p>
+      <pre id="jsonViewer"></pre>
+    </div>
+
+  </div><!-- /.card -->
+
+  <script>
+    // ══════════════════════════════════════════════════════════════════════════
+    // 1.  VISEME → EMOJI MAPPING   (simulates character / asset dictionary)
+    // ══════════════════════════════════════════════════════════════════════════
+    const VISEME_MAP = {
+      //  key    emoji   label     example sounds            accent color
+      idle:  { emoji: '😐', label: 'idle',  sound: 'Silence / Rest',    color: '#6b7280' },
+      open:  { emoji: '😮', label: 'open',  sound: 'Ah · Aa · Uh',      color: '#3b82f6' },
+      smile: { emoji: '😄', label: 'smile', sound: 'Ee · Ih · Y',       color: '#22c55e' },
+      round: { emoji: '😗', label: 'round', sound: 'Ooh · Ba · Wh',     color: '#a855f7' },
+      bite:  { emoji: '😬', label: 'bite',  sound: 'F · V · Ph',        color: '#f59e0b' },
+    };
+
+    // ══════════════════════════════════════════════════════════════════════════
+    // 2.  MOCK VISEME TIMELINE   (simulates Rhubarb backend JSON output)
+    //
+    //     Format: { start: <seconds>, end: <seconds>, viseme: <string> }
+    //     10-second sequence approximating: "Hello! I am speaking with
+    //     lip-sync emoji faces — isn't that fantastic?"
+    // ══════════════════════════════════════════════════════════════════════════
+    const VISEME_TIMELINE = [
+      // --- silence before speech ---
+      { start: 0.00, end: 0.70, viseme: 'idle'  },
+      // "Hello"  H-eh-l-oh
+      { start: 0.70, end: 0.90, viseme: 'open'  },
+      { start: 0.90, end: 1.10, viseme: 'smile' },
+      { start: 1.10, end: 1.30, viseme: 'round' },
+      { start: 1.30, end: 1.60, viseme: 'idle'  },
+      // "I am"   Ah-ee / ae-m
+      { start: 1.60, end: 1.80, viseme: 'open'  },
+      { start: 1.80, end: 2.00, viseme: 'smile' },
+      { start: 2.00, end: 2.30, viseme: 'idle'  },
+      // "speaking"  s-p-ee-k-ih-ng
+      { start: 2.30, end: 2.50, viseme: 'smile' },
+      { start: 2.50, end: 2.65, viseme: 'round' },
+      { start: 2.65, end: 2.85, viseme: 'smile' },
+      { start: 2.85, end: 3.05, viseme: 'open'  },
+      { start: 3.05, end: 3.25, viseme: 'smile' },
+      { start: 3.25, end: 3.55, viseme: 'idle'  },
+      // "with"   w-ih-th
+      { start: 3.55, end: 3.75, viseme: 'round' },
+      { start: 3.75, end: 3.95, viseme: 'smile' },
+      { start: 3.95, end: 4.15, viseme: 'bite'  },
+      { start: 4.15, end: 4.45, viseme: 'idle'  },
+      // "lip sync"   l-ih-p / s-ih-ng-k
+      { start: 4.45, end: 4.65, viseme: 'smile' },
+      { start: 4.65, end: 4.80, viseme: 'smile' },
+      { start: 4.80, end: 5.00, viseme: 'round' },
+      { start: 5.00, end: 5.30, viseme: 'idle'  },
+      { start: 5.30, end: 5.50, viseme: 'smile' },
+      { start: 5.50, end: 5.70, viseme: 'smile' },
+      { start: 5.70, end: 6.00, viseme: 'idle'  },
+      // "emoji"   ee-m-oh-j-ee
+      { start: 6.00, end: 6.20, viseme: 'smile' },
+      { start: 6.20, end: 6.40, viseme: 'round' },
+      { start: 6.40, end: 6.60, viseme: 'open'  },
+      { start: 6.60, end: 6.80, viseme: 'smile' },
+      { start: 6.80, end: 7.10, viseme: 'idle'  },
+      // "fantastic"   f-ae-n-t-ae-s-t-ih-k
+      { start: 7.10, end: 7.30, viseme: 'bite'  },
+      { start: 7.30, end: 7.50, viseme: 'open'  },
+      { start: 7.50, end: 7.65, viseme: 'smile' },
+      { start: 7.65, end: 7.80, viseme: 'round' },
+      { start: 7.80, end: 8.00, viseme: 'open'  },
+      { start: 8.00, end: 8.20, viseme: 'smile' },
+      { start: 8.20, end: 8.40, viseme: 'round' },
+      { start: 8.40, end: 8.60, viseme: 'smile' },
+      { start: 8.60, end: 8.80, viseme: 'open'  },
+      { start: 8.80, end: 9.10, viseme: 'idle'  },
+      // --- trailing silence ---
+      { start: 9.10, end: 10.0, viseme: 'idle'  },
+    ];
+
+    const TOTAL_DURATION = VISEME_TIMELINE[VISEME_TIMELINE.length - 1].end; // 10.0
+
+    // ══════════════════════════════════════════════════════════════════════════
+    // 3.  DOM REFERENCES
+    // ══════════════════════════════════════════════════════════════════════════
+    const emojiDisplay  = document.getElementById('emojiDisplay');
+    const visemeBadge   = document.getElementById('visemeBadge');
+    const visemeDot     = document.getElementById('visemeDot');
+    const visemeText    = document.getElementById('visemeText');
+    const jsonViewer    = document.getElementById('jsonViewer');
+    const timeReadout   = document.getElementById('timeReadout');
+    const playhead      = document.getElementById('playhead');
+    const timelineBar   = document.getElementById('timelineBar');
+    const paletteGrid   = document.getElementById('paletteGrid');
+    const demoBtn       = document.getElementById('demoBtn');
+    const demoBtnIcon   = document.getElementById('demoBtnIcon');
+    const demoBtnText   = document.getElementById('demoBtnText');
+    const audioPlayer   = document.getElementById('audioPlayer');
+
+    let lastFrame = null;
+
+    // ══════════════════════════════════════════════════════════════════════════
+    // 4.  BUILD TIMELINE BAR
+    // ══════════════════════════════════════════════════════════════════════════
+    function buildTimeline() {
+      VISEME_TIMELINE.forEach(frame => {
+        const block = document.createElement('div');
+        block.className    = 'tl-block';
+        block.id           = `tl-${frame.start}`;
+        block.style.left   = (frame.start  / TOTAL_DURATION * 100) + '%';
+        block.style.width  = ((frame.end - frame.start) / TOTAL_DURATION * 100) + '%';
+        block.style.background = hexRgba(VISEME_MAP[frame.viseme].color, 0.55);
+        block.textContent  = frame.viseme;
+        block.title        = `${frame.viseme}  ·  ${frame.start}s → ${frame.end}s`;
+        timelineBar.insertBefore(block, playhead);
+      });
+    }
+
+    // ══════════════════════════════════════════════════════════════════════════
+    // 5.  BUILD VISEME PALETTE
+    // ══════════════════════════════════════════════════════════════════════════
+    function buildPalette() {
+      Object.entries(VISEME_MAP).forEach(([key, v]) => {
+        const el = document.createElement('div');
+        el.className  = 'pal-item';
+        el.id         = `pal-${key}`;
+        el.style.borderColor = hexRgba(v.color, 0.12);
+        el.innerHTML  =
+          `<span class="pal-emoji">${v.emoji}</span>` +
+          `<div class="pal-name" style="color:${v.color}">${v.label}</div>` +
+          `<div class="pal-sound">${v.sound}</div>`;
+        paletteGrid.appendChild(el);
+      });
+    }
+
+    // ══════════════════════════════════════════════════════════════════════════
+    // 6.  CORE SYNC FUNCTION  — called by BOTH audio timeupdate AND demo RAF
+    // ══════════════════════════════════════════════════════════════════════════
+    function syncViseme(currentTime) {
+      // Move playhead
+      const pct = Math.min(currentTime / TOTAL_DURATION * 100, 100);
+      playhead.style.left = pct + '%';
+      timeReadout.textContent =
+        `${currentTime.toFixed(3)} s  /  ${TOTAL_DURATION.toFixed(3)} s`;
+
+      // ── Find the active viseme frame ──────────────────────────────────────
+      //    Match: currentTime >= frame.start  AND  currentTime <= frame.end
+      const frame =
+        VISEME_TIMELINE.find(f => currentTime >= f.start && currentTime <= f.end)
+        ?? VISEME_TIMELINE[0];
+
+      // Highlight the matching timeline block
+      document.querySelectorAll('.tl-block').forEach(b => b.classList.remove('tl-active'));
+      const activeBlock = document.getElementById(`tl-${frame.start}`);
+      if (activeBlock) activeBlock.classList.add('tl-active');
+
+      // Skip re-render if the frame hasn't changed
+      if (frame === lastFrame) return;
+      lastFrame = frame;
+
+      applyViseme(frame);
+    }
+
+    // ── Apply viseme to all UI elements ──────────────────────────────────────
+    function applyViseme(frame) {
+      const v = VISEME_MAP[frame.viseme];
+
+      // ① Emoji — pop animation resets by forcing reflow
+      emojiDisplay.classList.remove('pop');
+      void emojiDisplay.offsetWidth;          // flush style recalc
+      emojiDisplay.textContent = v.emoji;
+      emojiDisplay.classList.add('pop');
+
+      // ② Badge label + colour
+      visemeText.textContent          = frame.viseme;
+      visemeBadge.style.color         = v.color;
+      visemeBadge.style.borderColor   = hexRgba(v.color, 0.38);
+      visemeDot.style.background      = v.color;
+
+      // ③ Palette highlight
+      document.querySelectorAll('.pal-item').forEach(el => {
+        const key = el.id.replace('pal-', '');
+        el.classList.remove('pal-active');
+        el.style.borderColor = hexRgba(VISEME_MAP[key].color, 0.12);
+        el.style.boxShadow   = 'none';
+      });
+      const activePal = document.getElementById(`pal-${frame.viseme}`);
+      if (activePal) {
+        activePal.classList.add('pal-active');
+        activePal.style.borderColor = v.color;
+        activePal.style.boxShadow   = `0 0 14px ${hexRgba(v.color, 0.3)}`;
+      }
+
+      // ④ Pulse rings: active while NOT idle
+      document.body.classList.toggle('speaking', frame.viseme !== 'idle');
+
+      // ⑤ JSON viewer
+      renderJSON(frame);
+    }
+
+    // ── Syntax-highlighted JSON output ───────────────────────────────────────
+    function renderJSON(frame) {
+      const v   = VISEME_MAP[frame.viseme];
+      const dur = (frame.end - frame.start).toFixed(2);
+      jsonViewer.innerHTML =
+        kv( 'comment',  '// Rhubarb-style viseme output', 'comment' ) + '\n' +
+        punct('{') + '\n' +
+        kv( '"viseme"',   `"${frame.viseme}"`,              v.color   ) + ',\n' +
+        kv( '"start"',    frame.start.toFixed(2),           '#f8cc8b' ) + ',\n' +
+        kv( '"end"',      frame.end.toFixed(2),             '#f8cc8b' ) + ',\n' +
+        kv( '"duration"', dur,                              '#f8cc8b' ) + ',\n' +
+        kv( '"emoji"',    `"${v.emoji}"`,                   '#9ecbff' ) + ',\n' +
+        kv( '"label"',    `"${v.label}"`,                   '#9ecbff' ) + ',\n' +
+        kv( '"sound"',    `"${v.sound}"`,                   '#9ecbff' ) + '\n' +
+        punct('}');
+    }
+
+    // helpers for JSON rendering
+    const kv = (key, val, col) =>
+      `  <span style="color:#79b8ff">${key}</span>` +
+      `<span style="color:rgba(255,255,255,0.25)">: </span>` +
+      `<span style="color:${col}">${val}</span>`;
+    const punct   = s => `<span style="color:rgba(255,255,255,0.22)">${s}</span>`;
+
+    // ── Utility ────────────────────────────────────────────────────────────────
+    function hexRgba(hex, a) {
+      const r = parseInt(hex.slice(1,3),16);
+      const g = parseInt(hex.slice(3,5),16);
+      const b = parseInt(hex.slice(5,7),16);
+      return `rgba(${r},${g},${b},${a})`;
+    }
+
+    // ══════════════════════════════════════════════════════════════════════════
+    // 7.  AUDIO PLAYER — primary sync via timeupdate (fires ~4× per second)
+    // ══════════════════════════════════════════════════════════════════════════
+    audioPlayer.addEventListener('timeupdate', () => {
+      syncViseme(audioPlayer.currentTime);
+    });
+
+    audioPlayer.addEventListener('play',  () => document.body.classList.add('speaking'));
+    audioPlayer.addEventListener('pause', () => document.body.classList.remove('speaking'));
+    audioPlayer.addEventListener('ended', () => {
+      document.body.classList.remove('speaking');
+      syncViseme(0);
+    });
+
+    // ══════════════════════════════════════════════════════════════════════════
+    // 8.  DEMO MODE — runs without audio using requestAnimationFrame (60 fps)
+    //     Gives smooth, precise viseme switching independent of any audio file.
+    // ══════════════════════════════════════════════════════════════════════════
+    let demoActive = false;
+    let demoOrigin = null;     // performance.now() at demo start
+    let demoRAF    = null;
+
+    demoBtn.addEventListener('click', () => {
+      demoActive ? stopDemo() : startDemo();
+    });
+
+    function startDemo() {
+      // Pause any playing audio first
+      audioPlayer.pause();
+
+      demoActive = true;
+      demoOrigin = performance.now();
+      lastFrame  = null;
+
+      // Update button to "stop" state
+      demoBtn.classList.add('is-stop');
+      demoBtnIcon.textContent = '⏹';
+      demoBtnText.textContent = 'Stop Demo';
+
+      demoRAF = requestAnimationFrame(demoTick);
+    }
+
+    function demoTick(now) {
+      if (!demoActive) return;
+
+      const elapsed = (now - demoOrigin) / 1000;   // ms → seconds
+
+      if (elapsed >= TOTAL_DURATION) {
+        stopDemo();
+        syncViseme(0);   // reset to idle
+        return;
+      }
+
+      syncViseme(elapsed);
+      demoRAF = requestAnimationFrame(demoTick);
+    }
+
+    function stopDemo() {
+      demoActive = false;
+      if (demoRAF) cancelAnimationFrame(demoRAF);
+
+      demoBtn.classList.remove('is-stop');
+      demoBtnIcon.textContent = '▶';
+      demoBtnText.textContent = 'Run Demo Mode  —  No Audio Required';
+      document.body.classList.remove('speaking');
+    }
+
+    // ══════════════════════════════════════════════════════════════════════════
+    // 9.  INIT
+    // ══════════════════════════════════════════════════════════════════════════
+    buildTimeline();
+    buildPalette();
+    applyViseme(VISEME_TIMELINE[0]);   // show initial idle frame
+  </script>
+
+</body>
+</html>

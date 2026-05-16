@@ -1,0 +1,209 @@
+<!-- ── Navbar ──────────────────────────────────────────────────────────── -->
+<app-navbar />
+
+<!-- ── Page wrapper ───────────────────────────────────────────────────── -->
+<div class="explore-page">
+
+  <!-- ── Page header ──────────────────────────────────────────────────── -->
+  <div class="page-header">
+    <div class="page-header-text">
+      <h1 class="page-title">Explore Surahs</h1>
+      <p class="page-sub">Browse all 114 chapters of the Holy Quran</p>
+    </div>
+
+    @if (!isLoading() && !error()) {
+      <div class="header-stats">
+        <div class="stat-chip">
+          <span class="stat-num">{{ surahs().length }}</span>
+          <span class="stat-lbl">Total</span>
+        </div>
+        <div class="stat-chip stat-chip--meccan">
+          <span class="stat-num">{{ meccanCount() }}</span>
+          <span class="stat-lbl">Meccan</span>
+        </div>
+        <div class="stat-chip stat-chip--medinan">
+          <span class="stat-num">{{ medinanCount() }}</span>
+          <span class="stat-lbl">Medinan</span>
+        </div>
+      </div>
+    }
+  </div>
+
+  <!-- ── Controls bar ──────────────────────────────────────────────────── -->
+  <div class="controls-bar">
+
+    <!-- Search input -->
+    <div class="search-wrap">
+      <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="11" cy="11" r="8"/>
+        <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+      </svg>
+      <input
+        class="search-input"
+        type="search"
+        placeholder="Search by name, transliteration or number…"
+        [value]="searchQuery()"
+        (input)="setSearch($any($event.target).value)"
+        aria-label="Search surahs"
+      />
+      @if (searchQuery()) {
+        <button class="search-clear" (click)="setSearch('')" aria-label="Clear search">✕</button>
+      }
+    </div>
+
+    <!-- Revelation type filter -->
+    <div class="filter-group" role="group" aria-label="Filter by revelation type">
+      <button
+        class="filter-btn"
+        [class.filter-btn--active]="revelationFilter() === 'all'"
+        (click)="setFilter('all')"
+      >All</button>
+      <button
+        class="filter-btn filter-btn--meccan"
+        [class.filter-btn--active]="revelationFilter() === 'Meccan'"
+        (click)="setFilter('Meccan')"
+      >Meccan</button>
+      <button
+        class="filter-btn filter-btn--medinan"
+        [class.filter-btn--active]="revelationFilter() === 'Medinan'"
+        (click)="setFilter('Medinan')"
+      >Medinan</button>
+    </div>
+
+  </div>
+
+  <!-- ── Table card ────────────────────────────────────────────────────── -->
+  <div class="table-card">
+
+    <!-- Error state -->
+    @if (error()) {
+      <div class="state-error">
+        <span class="state-icon">⚠️</span>
+        <p>{{ error() }}</p>
+        <button class="retry-btn" (click)="ngOnInit()">Retry</button>
+      </div>
+    }
+
+    <!-- Table -->
+    @if (!error()) {
+      <div class="table-scroll">
+        <table class="surah-table" aria-label="Surah list">
+
+          <thead>
+            <tr>
+              <th class="col-num">#</th>
+              <th class="col-arabic">Arabic</th>
+              <th class="col-name">Name</th>
+              <th class="col-meaning">Meaning</th>
+              <th class="col-ayahs">Ayahs</th>
+              <th class="col-type">Type</th>
+              <th class="col-juz">Juz</th>
+              <th class="col-action"></th>
+            </tr>
+          </thead>
+
+          <tbody>
+
+            <!-- ── Skeleton rows while loading ── -->
+            @if (isLoading()) {
+              @for (row of skeletonRows; track $index) {
+                <tr class="skeleton-row">
+                  <td><div class="skel skel--num"></div></td>
+                  <td><div class="skel skel--arabic"></div></td>
+                  <td><div class="skel skel--name"></div></td>
+                  <td><div class="skel skel--meaning"></div></td>
+                  <td><div class="skel skel--sm"></div></td>
+                  <td><div class="skel skel--sm"></div></td>
+                  <td><div class="skel skel--sm"></div></td>
+                  <td></td>
+                </tr>
+              }
+            }
+
+            <!-- ── Data rows ── -->
+            @if (!isLoading()) {
+              @for (surah of filteredSurahs(); track surah.id) {
+                <tr
+                  class="data-row"
+                  (click)="openSurah(surah)"
+                  tabindex="0"
+                  role="button"
+                  [attr.aria-label]="'Open Surah ' + surah.nameTransliterated"
+                  (keydown.enter)="openSurah(surah)"
+                  (keydown.space)="openSurah(surah)"
+                >
+                  <!-- Number -->
+                  <td class="col-num">
+                    <span class="num-badge">{{ surah.number }}</span>
+                  </td>
+
+                  <!-- Arabic name -->
+                  <td class="col-arabic">
+                    <span class="arabic-name">{{ surah.arabicName }}</span>
+                  </td>
+
+                  <!-- Transliteration + Juz pill on mobile -->
+                  <td class="col-name">
+                    <span class="surah-name">{{ surah.nameTransliterated }}</span>
+                  </td>
+
+                  <!-- English meaning -->
+                  <td class="col-meaning">
+                    <span class="meaning-text">{{ surah.nameTranslation }}</span>
+                  </td>
+
+                  <!-- Ayah count -->
+                  <td class="col-ayahs">
+                    <span class="ayah-count">{{ surah.totalAyahs }}</span>
+                  </td>
+
+                  <!-- Revelation type badge -->
+                  <td class="col-type">
+                    <span
+                      class="type-badge"
+                      [class.type-badge--meccan]="surah.revelationType === 'Meccan'"
+                      [class.type-badge--medinan]="surah.revelationType === 'Medinan'"
+                    >{{ surah.revelationType }}</span>
+                  </td>
+
+                  <!-- Juz number -->
+                  <td class="col-juz">
+                    <span class="juz-num">{{ surah.juzNumber }}</span>
+                  </td>
+
+                  <!-- Open arrow -->
+                  <td class="col-action">
+                    <svg class="row-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                      <polyline points="9 18 15 12 9 6"/>
+                    </svg>
+                  </td>
+                </tr>
+              }
+
+              <!-- Empty state when search returns no results -->
+              @if (filteredSurahs().length === 0) {
+                <tr>
+                  <td colspan="8" class="empty-state">
+                    <span class="empty-icon">🔍</span>
+                    <p>No surahs found for <strong>"{{ searchQuery() }}"</strong></p>
+                    <button class="retry-btn" (click)="setSearch(''); setFilter('all')">Clear filters</button>
+                  </td>
+                </tr>
+              }
+            }
+
+          </tbody>
+        </table>
+      </div><!-- /.table-scroll -->
+
+      <!-- Result count footer -->
+      @if (!isLoading() && filteredSurahs().length > 0) {
+        <div class="table-footer">
+          Showing <strong>{{ filteredSurahs().length }}</strong> of <strong>{{ surahs().length }}</strong> surahs
+        </div>
+      }
+    }
+
+  </div><!-- /.table-card -->
+
+</div><!-- /.explore-page -->

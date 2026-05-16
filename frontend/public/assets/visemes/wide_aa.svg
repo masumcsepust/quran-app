@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <!-- Face slightly stretched -->
+  <circle cx="100" cy="100" r="90" fill="#FDEBD0" stroke="#E8C99A" stroke-width="2"/>
+  <!-- Eyes wide open -->
+  <ellipse cx="70" cy="76" rx="11" ry="13" fill="#2C3E50"/>
+  <ellipse cx="130" cy="76" rx="11" ry="13" fill="#2C3E50"/>
+  <circle cx="74" cy="73" r="3.5" fill="white"/>
+  <circle cx="134" cy="73" r="3.5" fill="white"/>
+  <!-- Wide AA mouth (widest open) -->
+  <ellipse cx="100" cy="138" rx="30" ry="20" fill="#C0392B"/>
+  <ellipse cx="100" cy="133" rx="28" ry="12" fill="#922B21"/>
+  <!-- Teeth top -->
+  <rect x="74" y="122" width="52" height="9" rx="3" fill="white"/>
+  <!-- Teeth bottom -->
+  <rect x="78" y="146" width="44" height="7" rx="3" fill="#F0F0F0"/>
+  <!-- Tongue -->
+  <ellipse cx="100" cy="150" rx="18" ry="7" fill="#E74C3C"/>
+</svg>

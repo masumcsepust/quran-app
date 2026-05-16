@@ -2,6 +2,7 @@ import { Component, computed, effect, inject, signal, untracked } from '@angular
 import { Router, RouterLink } from '@angular/router';
 import { LearningService, LessonItem } from '../../services/learning.service';
 import { LanguageService } from '../../services/language.service';
+import { PhonicsPlayerComponent } from '../../phonics-player/phonics-player.component';
 
 export interface TajweedLesson {
   id: number;
@@ -16,7 +17,7 @@ export interface TajweedLesson {
 
 @Component({
   selector: 'app-tajweed-lesson',
-  imports: [RouterLink],
+  imports: [RouterLink, PhonicsPlayerComponent],
   templateUrl: './tajweed-lesson.component.html',
   styleUrl: './tajweed-lesson.component.scss'
 })

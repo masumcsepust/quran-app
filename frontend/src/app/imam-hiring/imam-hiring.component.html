@@ -1,0 +1,508 @@
+<div class="hiring-page">
+
+  <!-- ── Page Header ─────────────────────────────────────────── -->
+  <header class="page-header">
+    <div class="header-inner">
+      <div class="header-text">
+        <h1 class="page-title">🕌 Imam Hiring Board</h1>
+        <p class="page-subtitle">Find or post imam positions at mosques worldwide</p>
+      </div>
+      @if (isLoggedIn()) {
+        <button class="btn btn--primary" (click)="openCreate()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+          </svg>
+          Post a Job
+        </button>
+      }
+    </div>
+  </header>
+
+  <!-- ── Global Alerts ──────────────────────────────────────── -->
+  @if (successMsg()) {
+    <div class="alert alert--success">
+      <span>✓ {{ successMsg() }}</span>
+      <button class="alert-close" (click)="clearAlerts()">✕</button>
+    </div>
+  }
+  @if (errorMsg()) {
+    <div class="alert alert--error">
+      <span>⚠ {{ errorMsg() }}</span>
+      <button class="alert-close" (click)="clearAlerts()">✕</button>
+    </div>
+  }
+
+  <!-- ══════════════════════════════════════════════════════════ -->
+  <!-- LIST VIEW                                                   -->
+  <!-- ══════════════════════════════════════════════════════════ -->
+  @if (view() === 'list') {
+    @if (isLoading()) {
+      <div class="loading-wrap"><div class="spinner"></div><span>Loading positions…</span></div>
+    } @else if (posts().length === 0) {
+      <div class="empty-state">
+        <div class="empty-icon">📋</div>
+        <h3>No positions available yet</h3>
+        <p>Be the first to post an imam position</p>
+      </div>
+    } @else {
+      <div class="posts-grid">
+        @for (post of posts(); track post.id) {
+          <article class="post-card" (click)="openDetail(post.id)">
+
+            <!-- Card top -->
+            <div class="post-card__top">
+              <div class="mosque-avatar">🕌</div>
+              <div class="post-card__meta">
+                <span class="post-date">{{ formatDate(post.postedAt) }}</span>
+                @if (post.salaryRange) {
+                  <span class="salary-chip">💰 {{ post.salaryRange }}</span>
+                }
+              </div>
+            </div>
+
+            <h3 class="post-title">{{ post.title }}</h3>
+            <p class="post-mosque">{{ post.mosqueName }}</p>
+
+            <div class="post-location">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+                <circle cx="12" cy="10" r="3"/>
+              </svg>
+              {{ post.city }}, {{ post.country }}
+            </div>
+
+            <!-- Card stats row -->
+            <div class="post-stats">
+              @if (post.reviewCount > 0) {
+                <span class="stat stat--star">
+                  ★ {{ post.averageRating }} <em>({{ post.reviewCount }})</em>
+                </span>
+              }
+              <span class="stat stat--comment">
+                💬 {{ post.commentCount }}
+              </span>
+              <span class="stat stat--reaction">
+                👍 {{ (post.reactionCounts['Like'] ?? 0) + (post.reactionCounts['Love'] ?? 0) + (post.reactionCounts['Pray'] ?? 0) + (post.reactionCounts['MashaAllah'] ?? 0) }}
+              </span>
+            </div>
+
+            <div class="post-card__footer">
+              <span class="view-link">View Details →</span>
+              @if (isLoggedIn()) {
+                <button class="btn-delete" (click)="deletePost(post.id); $event.stopPropagation()" title="Delete post">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="3 6 5 6 21 6"/>
+                    <path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/>
+                    <path d="M9 6V4h6v2"/>
+                  </svg>
+                </button>
+              }
+            </div>
+          </article>
+        }
+      </div>
+    }
+  }
+
+  <!-- ══════════════════════════════════════════════════════════ -->
+  <!-- DETAIL VIEW                                                 -->
+  <!-- ══════════════════════════════════════════════════════════ -->
+  @if (view() === 'detail' && selectedPost(); as post) {
+    <div class="detail-wrap">
+      <button class="back-btn" (click)="goList()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="15 18 9 12 15 6"/>
+        </svg>
+        Back to listings
+      </button>
+
+      <!-- Hero -->
+      <div class="detail-hero">
+        <div class="detail-hero__left">
+          <div class="detail-mosque-icon">🕌</div>
+          <div>
+            <h2 class="detail-title">{{ post.title }}</h2>
+            <p class="detail-mosque-name">{{ post.mosqueName }}</p>
+            <div class="detail-chips">
+              <span class="chip chip--loc">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+                  <circle cx="12" cy="10" r="3"/>
+                </svg>
+                {{ post.city }}, {{ post.country }}
+              </span>
+              @if (post.salaryRange) {
+                <span class="chip chip--gold">💰 {{ post.salaryRange }}</span>
+              }
+              <span class="chip chip--date">📅 {{ formatDate(post.postedAt) }}</span>
+              @if (post.reviewCount > 0) {
+                <span class="chip chip--star">★ {{ post.averageRating }} / 5</span>
+              }
+            </div>
+          </div>
+        </div>
+        <button class="btn btn--apply" (click)="openApply(post)">Apply Now</button>
+      </div>
+
+      <!-- Reaction bar -->
+      <div class="reaction-bar">
+        @for (key of reactionKeys; track key) {
+          <button
+            class="reaction-btn"
+            [class.reaction-btn--active]="hasReacted(key)"
+            (click)="toggleReaction(key)"
+            [title]="reactionMeta[key].label">
+            <span class="reaction-emoji">{{ reactionMeta[key].emoji }}</span>
+            <span class="reaction-count">{{ reactionCount(key) }}</span>
+          </button>
+        }
+        @if (totalReactions() > 0) {
+          <span class="total-reactions">{{ totalReactions() }} total</span>
+        }
+      </div>
+
+      <!-- Tab bar -->
+      <div class="tab-bar">
+        <button class="tab-btn" [class.tab-btn--active]="activeTab() === 'about'" (click)="activeTab.set('about')">
+          About the Role
+        </button>
+        <button class="tab-btn" [class.tab-btn--active]="activeTab() === 'reviews'" (click)="activeTab.set('reviews')">
+          Reviews
+          @if (reviewsData().totalCount > 0) {
+            <span class="tab-badge">{{ reviewsData().totalCount }}</span>
+          }
+        </button>
+        <button class="tab-btn" [class.tab-btn--active]="activeTab() === 'comments'" (click)="activeTab.set('comments')">
+          Comments
+          @if (comments().length > 0) {
+            <span class="tab-badge">{{ comments().length }}</span>
+          }
+        </button>
+      </div>
+
+      <!-- ── Tab: About ─────────────────────────────────── -->
+      @if (activeTab() === 'about') {
+        <div class="tab-panel">
+          <div class="about-grid">
+            <div class="about-section">
+              <h3 class="section-heading">About the Role</h3>
+              <p class="section-body">{{ post.description }}</p>
+            </div>
+            <div class="about-section">
+              <h3 class="section-heading">Requirements</h3>
+              <p class="section-body">{{ post.requirements }}</p>
+            </div>
+          </div>
+
+          <div class="contact-block">
+            <h3 class="section-heading">Contact</h3>
+            <a class="contact-email" [href]="'mailto:' + post.contactEmail">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
+                <polyline points="22,6 12,13 2,6"/>
+              </svg>
+              {{ post.contactEmail }}
+            </a>
+          </div>
+
+          <div class="apply-cta">
+            <button class="btn btn--primary btn--lg" (click)="openApply(post)">
+              Apply for this Position
+            </button>
+            @if (isLoggedIn()) {
+              <button class="btn btn--danger" (click)="deletePost(post.id)">Delete Post</button>
+            }
+          </div>
+        </div>
+      }
+
+      <!-- ── Tab: Reviews ───────────────────────────────── -->
+      @if (activeTab() === 'reviews') {
+        <div class="tab-panel">
+
+          <!-- Rating summary -->
+          @if (reviewsData().totalCount > 0) {
+            <div class="rating-summary">
+              <div class="rating-big">{{ reviewsData().averageRating }}</div>
+              <div class="rating-detail">
+                <div class="stars-row">
+                  @for (s of stars; track s) {
+                    <span class="star" [class.star--on]="s <= reviewsData().averageRating">★</span>
+                  }
+                </div>
+                <p class="rating-sub">{{ reviewsData().totalCount }} review{{ reviewsData().totalCount > 1 ? 's' : '' }}</p>
+                <div class="rating-bar-wrap">
+                  <div class="rating-bar" [style.width.%]="ratingPercent()"></div>
+                </div>
+              </div>
+            </div>
+          }
+
+          <!-- Write a review -->
+          <div class="write-review">
+            <h3 class="section-heading">Write a Review</h3>
+            <form (ngSubmit)="submitReview()" #reviewFrm="ngForm">
+              <div class="field">
+                <label class="field-label">Your Name *</label>
+                <input class="field-input" type="text"
+                  [(ngModel)]="reviewForm.reviewerName" name="reviewerName"
+                  placeholder="Ustadh Ahmad" required />
+              </div>
+              <div class="field">
+                <label class="field-label">Rating *</label>
+                <div class="star-picker">
+                  @for (s of stars; track s) {
+                    <button type="button" class="star-pick"
+                      [class.star-pick--on]="starFilled(s)"
+                      (click)="setRating(s)"
+                      (mouseenter)="setHover(s)"
+                      (mouseleave)="clearHover()">★</button>
+                  }
+                  @if (reviewForm.rating) {
+                    <span class="rating-label-text">{{ ratingLabel(reviewForm.rating) }}</span>
+                  }
+                </div>
+              </div>
+              <div class="field">
+                <label class="field-label">Your Review *</label>
+                <textarea class="field-textarea" rows="4"
+                  [(ngModel)]="reviewForm.reviewText" name="reviewText"
+                  placeholder="Share your thoughts about this position or mosque…"
+                  required></textarea>
+              </div>
+              <button class="btn btn--primary" type="submit"
+                [disabled]="reviewFrm.invalid || !reviewForm.rating || isSubmittingReview()">
+                @if (isSubmittingReview()) { <span class="btn-spinner"></span> }
+                Submit Review
+              </button>
+            </form>
+          </div>
+
+          <!-- Review list -->
+          @if (reviewsData().items.length > 0) {
+            <div class="review-list">
+              @for (review of reviewsData().items; track review.id) {
+                <div class="review-card">
+                  <div class="review-card__header">
+                    <div class="reviewer-avatar">{{ avatarLetter(review.reviewerName) }}</div>
+                    <div>
+                      <div class="reviewer-name">{{ review.reviewerName }}</div>
+                      <div class="review-date">{{ formatDate(review.createdAt) }}</div>
+                    </div>
+                    <div class="review-stars">
+                      @for (s of stars; track s) {
+                        <span class="star" [class.star--on]="s <= review.rating">★</span>
+                      }
+                    </div>
+                  </div>
+                  <p class="review-text">{{ review.reviewText }}</p>
+                </div>
+              }
+            </div>
+          }
+        </div>
+      }
+
+      <!-- ── Tab: Comments ──────────────────────────────── -->
+      @if (activeTab() === 'comments') {
+        <div class="tab-panel">
+
+          <!-- Comment form -->
+          <div class="comment-form-wrap">
+            <h3 class="section-heading">Leave a Comment</h3>
+            <form (ngSubmit)="submitComment()" #commentFrm="ngForm">
+              <div class="form-row-2">
+                <div class="field">
+                  <label class="field-label">Name *</label>
+                  <input class="field-input" type="text"
+                    [(ngModel)]="commentForm.authorName" name="authorName"
+                    placeholder="Your name" required />
+                </div>
+                <div class="field">
+                  <label class="field-label">Email (optional)</label>
+                  <input class="field-input" type="email"
+                    [(ngModel)]="commentForm.authorEmail" name="authorEmail"
+                    placeholder="your@email.com" />
+                </div>
+              </div>
+              <div class="field">
+                <label class="field-label">Comment *</label>
+                <textarea class="field-textarea" rows="3"
+                  [(ngModel)]="commentForm.content" name="content"
+                  placeholder="Share a question or thought about this position…"
+                  required></textarea>
+              </div>
+              <button class="btn btn--primary" type="submit"
+                [disabled]="commentFrm.invalid || isSubmittingComment()">
+                @if (isSubmittingComment()) { <span class="btn-spinner"></span> }
+                Post Comment
+              </button>
+            </form>
+          </div>
+
+          <!-- Comment list -->
+          @if (comments().length === 0) {
+            <div class="no-comments">
+              <p>No comments yet — be the first to ask a question!</p>
+            </div>
+          } @else {
+            <div class="comment-list">
+              @for (comment of comments(); track comment.id) {
+                <div class="comment-item">
+                  <div class="comment-avatar">{{ avatarLetter(comment.authorName) }}</div>
+                  <div class="comment-body">
+                    <div class="comment-meta">
+                      <span class="comment-author">{{ comment.authorName }}</span>
+                      <span class="comment-time">{{ formatTime(comment.createdAt) }}</span>
+                      @if (isLoggedIn()) {
+                        <button class="comment-delete" (click)="deleteComment(comment.id)" title="Delete">✕</button>
+                      }
+                    </div>
+                    <p class="comment-text">{{ comment.content }}</p>
+                  </div>
+                </div>
+              }
+            </div>
+          }
+        </div>
+      }
+
+    </div>
+  }
+
+  <!-- ══════════════════════════════════════════════════════════ -->
+  <!-- APPLY VIEW                                                  -->
+  <!-- ══════════════════════════════════════════════════════════ -->
+  @if (view() === 'apply') {
+    <div class="form-wrap">
+      <button class="back-btn" (click)="view.set('detail')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="15 18 9 12 15 6"/>
+        </svg>
+        Back to job details
+      </button>
+      <div class="form-card">
+        <h2 class="form-title">Submit Application</h2>
+        <form (ngSubmit)="submitApplication()" #applyFrm="ngForm">
+          <div class="form-row-2">
+            <div class="field">
+              <label class="field-label">Full Name *</label>
+              <input class="field-input" type="text"
+                [(ngModel)]="applyForm.applicantName" name="applicantName"
+                placeholder="Your full name" required />
+            </div>
+            <div class="field">
+              <label class="field-label">Email Address *</label>
+              <input class="field-input" type="email"
+                [(ngModel)]="applyForm.applicantEmail" name="applicantEmail"
+                placeholder="your@email.com" required />
+            </div>
+          </div>
+          <div class="field">
+            <label class="field-label">Phone Number</label>
+            <input class="field-input" type="tel"
+              [(ngModel)]="applyForm.phone" name="phone"
+              placeholder="+1 234 567 8900" />
+          </div>
+          <div class="field">
+            <label class="field-label">Cover Letter / Message *</label>
+            <textarea class="field-textarea" rows="7"
+              [(ngModel)]="applyForm.coverLetter" name="coverLetter"
+              placeholder="Tell us about your qualifications, experience, and why you are interested in this position…"
+              required></textarea>
+          </div>
+          <div class="form-actions">
+            <button class="btn btn--ghost" type="button" (click)="view.set('detail')">Cancel</button>
+            <button class="btn btn--primary btn--lg" type="submit"
+              [disabled]="applyFrm.invalid || isLoading()">
+              @if (isLoading()) { <span class="btn-spinner"></span> }
+              Submit Application
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  }
+
+  <!-- ══════════════════════════════════════════════════════════ -->
+  <!-- CREATE POST VIEW                                            -->
+  <!-- ══════════════════════════════════════════════════════════ -->
+  @if (view() === 'create') {
+    <div class="form-wrap">
+      <button class="back-btn" (click)="goList()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="15 18 9 12 15 6"/>
+        </svg>
+        Back to listings
+      </button>
+      <div class="form-card">
+        <h2 class="form-title">Post a New Position</h2>
+        <form (ngSubmit)="submitPost()" #createFrm="ngForm">
+          <div class="field">
+            <label class="field-label">Job Title *</label>
+            <input class="field-input" type="text"
+              [(ngModel)]="form.title" name="title"
+              placeholder="e.g. Lead Imam — Friday Khutbah" required />
+          </div>
+          <div class="form-row-2">
+            <div class="field">
+              <label class="field-label">Mosque Name *</label>
+              <input class="field-input" type="text"
+                [(ngModel)]="form.mosqueName" name="mosqueName"
+                placeholder="Al-Noor Islamic Center" required />
+            </div>
+            <div class="field">
+              <label class="field-label">Contact Email *</label>
+              <input class="field-input" type="email"
+                [(ngModel)]="form.contactEmail" name="contactEmail"
+                placeholder="hiring@mosque.org" required />
+            </div>
+          </div>
+          <div class="form-row-2">
+            <div class="field">
+              <label class="field-label">City *</label>
+              <input class="field-input" type="text"
+                [(ngModel)]="form.city" name="city"
+                placeholder="London" required />
+            </div>
+            <div class="field">
+              <label class="field-label">Country *</label>
+              <input class="field-input" type="text"
+                [(ngModel)]="form.country" name="country"
+                placeholder="United Kingdom" required />
+            </div>
+          </div>
+          <div class="field">
+            <label class="field-label">Salary / Compensation</label>
+            <input class="field-input" type="text"
+              [(ngModel)]="form.salaryRange" name="salaryRange"
+              placeholder="e.g. £2,000–£3,000/month · negotiable" />
+          </div>
+          <div class="field">
+            <label class="field-label">Job Description *</label>
+            <textarea class="field-textarea" rows="5"
+              [(ngModel)]="form.description" name="description"
+              placeholder="Describe the role, responsibilities, and what the mosque expects…"
+              required></textarea>
+          </div>
+          <div class="field">
+            <label class="field-label">Requirements *</label>
+            <textarea class="field-textarea" rows="4"
+              [(ngModel)]="form.requirements" name="requirements"
+              placeholder="Hifz, Tajweed proficiency, years of experience, language skills…"
+              required></textarea>
+          </div>
+          <div class="form-actions">
+            <button class="btn btn--ghost" type="button" (click)="goList()">Cancel</button>
+            <button class="btn btn--primary btn--lg" type="submit"
+              [disabled]="createFrm.invalid || isLoading()">
+              @if (isLoading()) { <span class="btn-spinner"></span> }
+              Publish Position
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  }
+
+</div>
