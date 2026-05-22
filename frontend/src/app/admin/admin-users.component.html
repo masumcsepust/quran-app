@@ -1,0 +1,63 @@
+<div class="admin-users">
+  <h2>User Management</h2>
+
+  <div class="toolbar">
+    <label>Filter by role:
+      <select [ngModel]="filterRole()" (ngModelChange)="filterRole.set($event); loadUsers()">
+        <option *ngFor="let opt of filterOptions" [value]="opt">{{ opt }}</option>
+      </select>
+    </label>
+    <span class="count">{{ users().length }} user(s)</span>
+  </div>
+
+  <div class="alert error" *ngIf="error()">{{ error() }}</div>
+  <div class="alert success" *ngIf="success()">{{ success() }}</div>
+
+  <table>
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Username</th>
+        <th>Email</th>
+        <th>Role</th>
+        <th>Joined</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let user of users()">
+        <td>{{ user.id }}</td>
+
+        <ng-container *ngIf="editingId() === user.id; else readRow">
+          <td><input [(ngModel)]="editUsername" class="inline-input" /></td>
+          <td>{{ user.email }}</td>
+          <td>
+            <select [(ngModel)]="editRole" class="inline-input">
+              <option *ngFor="let r of roleNames" [value]="roleValues[r]">{{ r }}</option>
+            </select>
+          </td>
+          <td>{{ user.createdAt | date:'mediumDate' }}</td>
+          <td class="actions">
+            <button class="btn-save" (click)="saveEdit(user.id)">Save</button>
+            <button class="btn-cancel" (click)="cancelEdit()">Cancel</button>
+          </td>
+        </ng-container>
+
+        <ng-template #readRow>
+          <td>{{ user.username }}</td>
+          <td>{{ user.email }}</td>
+          <td><span class="role-badge" [ngClass]="'role-' + user.role.toLowerCase()">{{ user.role }}</span></td>
+          <td>{{ user.createdAt | date:'mediumDate' }}</td>
+          <td class="actions">
+            <button class="btn-edit" (click)="startEdit(user)">Edit</button>
+            <button class="btn-delete" (click)="delete(user.id, user.username)">Delete</button>
+          </td>
+        </ng-template>
+      </tr>
+
+      <tr *ngIf="users().length === 0">
+        <td colspan="6" class="empty">No users found.</td>
+      </tr>
+    </tbody>
+  </table>
+</div>

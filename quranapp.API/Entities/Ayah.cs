@@ -16,4 +16,5 @@ public sealed class Ayah
     public string TranslationBn { get; set; } = string.Empty;
 
     public Surah Surah { get; set; } = null!;
+    public ICollection<Word>? Words {get;set;}
 }

@@ -1321,6 +1321,9 @@ namespace quranapp.API.Migrations
                         .HasColumnType("text")
                         .HasColumnName("password_hash");
 
+                    b.Property<int>("Role")
+                        .HasColumnType("integer");
+
                     b.Property<string>("Username")
                         .IsRequired()
                         .HasMaxLength(100)
@@ -1368,6 +1371,50 @@ namespace quranapp.API.Migrations
                         .HasDatabaseName("ux_user_progress_user_id");
 
                     b.ToTable("user_progress", "learning");
+                });
+
+            modelBuilder.Entity("quranapp.API.Entities.Word", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("word_id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("TextAr")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("text_ar");
+
+                    b.Property<string>("TextBn")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("text")
+                        .HasDefaultValue("")
+                        .HasColumnName("text_bn");
+
+                    b.Property<string>("TextEn")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("text")
+                        .HasDefaultValue("")
+                        .HasColumnName("text_en");
+
+                    b.Property<int>("VerseId")
+                        .HasColumnType("integer")
+                        .HasColumnName("verse_id");
+
+                    b.Property<int>("WordOrdered")
+                        .HasColumnType("integer")
+                        .HasColumnName("word_ordered");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("VerseId", "WordOrdered")
+                        .IsUnique();
+
+                    b.ToTable("word", "quran");
                 });
 
             modelBuilder.Entity("quranapp.API.Entities.Ayah", b =>
@@ -1443,6 +1490,20 @@ namespace quranapp.API.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_user_progress_user");
+                });
+
+            modelBuilder.Entity("quranapp.API.Entities.Word", b =>
+                {
+                    b.HasOne("quranapp.API.Entities.Ayah", null)
+                        .WithMany("Words")
+                        .HasForeignKey("VerseId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("quranapp.API.Entities.Ayah", b =>
+                {
+                    b.Navigation("Words");
                 });
 
             modelBuilder.Entity("quranapp.API.Entities.ImamHiringPost", b =>

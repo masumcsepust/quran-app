@@ -26,7 +26,7 @@ public sealed class AuthController : ControllerBase
         if (!result.Success)
             return BadRequest(new { error = result.Error });
 
-        return Ok(new AuthResponse(result.Token!, result.UserId!.Value, result.Username!, result.Email!));
+        return Ok(new AuthResponse(result.Token!, result.UserId!.Value, result.Username!, result.Email!, result.Role!));
     }
 
     [HttpPost("login")]
@@ -40,7 +40,7 @@ public sealed class AuthController : ControllerBase
         if (!result.Success)
             return Unauthorized(new { error = result.Error });
 
-        return Ok(new AuthResponse(result.Token!, result.UserId!.Value, result.Username!, result.Email!));
+        return Ok(new AuthResponse(result.Token!, result.UserId!.Value, result.Username!, result.Email!, result.Role!));
     }
 }
 
@@ -53,4 +53,4 @@ public sealed record LoginRequest(
     [Required][EmailAddress] string Email,
     [Required] string Password);
 
-public sealed record AuthResponse(string Token, int UserId, string Username, string Email);
+public sealed record AuthResponse(string Token, int UserId, string Username, string Email, string Role);

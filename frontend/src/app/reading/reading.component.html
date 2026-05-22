@@ -29,6 +29,17 @@
         </span>
         <span>Translation</span>
       </button>
+      <button
+        class="practice-toggle-btn"
+        type="button"
+        (click)="startPractice()"
+        [disabled]="isLoading()">
+        <svg viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3z"/>
+          <path d="M17 11c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z"/>
+        </svg>
+        Live Check
+      </button>
     </div>
   </header>
 
@@ -189,3 +200,190 @@
   </div>
 
 </div>
+
+<!-- ── Live Check (Tarteel-like) ──────────────────────────────────────────── -->
+@if (practiceMode()) {
+  <div class="livecheck">
+
+    <!-- Top bar -->
+    <header class="livecheck-bar">
+      <div class="livecheck-bar-info">
+        <span class="livecheck-surah-name">{{ surahMeta().name }}</span>
+        <span class="livecheck-surah-ar">{{ surahMeta().arabicName }}</span>
+      </div>
+      <div class="livecheck-prog">
+        <div class="livecheck-prog-track">
+          <div class="livecheck-prog-fill"
+               [style.width]="totalAyahs() > 0 ? (ayahsCompleted() / totalAyahs() * 100) + '%' : '0%'">
+          </div>
+        </div>
+        @if (totalAyahs() > 0) {
+          <span class="livecheck-prog-label">{{ ayahsCompleted() }} / {{ totalAyahs() }}</span>
+        }
+      </div>
+      <button class="livecheck-close-btn" type="button" (click)="closePractice()" title="End session">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <line x1="18" y1="6" x2="6" y2="18"/>
+          <line x1="6" y1="6" x2="18" y2="18"/>
+        </svg>
+      </button>
+    </header>
+
+    @if (practiceError()) {
+      <div class="livecheck-error">{{ practiceError() }}</div>
+    }
+
+    <!-- Body -->
+    <div class="livecheck-body">
+
+      @if (practiceState() === 'connecting') {
+        <div class="livecheck-center">
+          <div class="livecheck-spinner"></div>
+          <p>Connecting to AI...</p>
+        </div>
+      }
+
+      @else if (practiceState() === 'complete') {
+        <div class="livecheck-complete">
+          <div class="livecheck-complete-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+              <polyline points="22 4 12 14.01 9 11.01"/>
+            </svg>
+          </div>
+          <h2 class="livecheck-complete-title">Session Complete!</h2>
+          <div class="livecheck-complete-stats">
+            <div class="lc-stat">
+              <span class="lc-stat-val">{{ sessionComplete()?.averageScore | number:'1.0-0' }}%</span>
+              <span class="lc-stat-lbl">Score</span>
+            </div>
+            <div class="lc-stat">
+              <span class="lc-stat-val">{{ sessionComplete()?.completedAyahs }}</span>
+              <span class="lc-stat-lbl">Completed</span>
+            </div>
+            <div class="lc-stat">
+              <span class="lc-stat-val">{{ sessionComplete()?.skippedAyahs }}</span>
+              <span class="lc-stat-lbl">Skipped</span>
+            </div>
+          </div>
+          <button class="lc-btn lc-btn--primary" type="button" (click)="closePractice()">
+            Back to Reading
+          </button>
+        </div>
+      }
+
+      @else if (practiceAyah()) {
+        <div class="livecheck-ayah-view">
+
+          <div class="livecheck-ayah-badge">
+            <svg viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 17l-6.2 4.3 2.4-7.4L2 9.4h7.6z"/>
+            </svg>
+            Ayah {{ practiceAyah()!.number }}
+            @if (totalAyahs() > 0) {
+              <span class="lc-ayah-of">of {{ totalAyahs() }}</span>
+            }
+          </div>
+
+          <!-- Arabic words with live highlighting -->
+          <div class="livecheck-arabic" [class.livecheck-arabic--listening]="isRecording()" dir="rtl">
+            @for (word of ayahWordList(); track $index; let i = $index) {
+              <span
+                class="lc-word"
+                [class.lc-word--heard]="i < liveMatchedCount() && wordResults().length === 0"
+                [class.lc-word--current]="i === liveMatchedCount() && isRecording() && wordResults().length === 0"
+                [class.lc-word--correct]="i < wordResults().length && wordResults()[i].matched === true"
+                [class.lc-word--wrong]="i < wordResults().length && wordResults()[i].matched === false">
+                {{ word }}
+              </span>
+            }
+          </div>
+
+          @if (practiceAyah()!.translation) {
+            <p class="livecheck-translation">{{ practiceAyah()!.translation }}</p>
+          }
+
+          @if (practiceState() === 'result') {
+            <div class="livecheck-score"
+                 [class.score--high]="practiceScore() >= 80"
+                 [class.score--mid]="practiceScore() >= 50 && practiceScore() < 80"
+                 [class.score--low]="practiceScore() < 50">
+              <span class="lc-score-val">{{ practiceScore() | number:'1.0-0' }}</span>
+              <span class="lc-score-pct">%</span>
+            </div>
+          }
+
+        </div>
+      }
+
+      @else {
+        <div class="livecheck-center">
+          <div class="livecheck-spinner"></div>
+          <p>Loading ayah...</p>
+        </div>
+      }
+
+    </div>
+
+    <!-- Footer controls -->
+    <footer class="livecheck-footer">
+
+      @if (practiceState() === 'recording') {
+        <div class="lc-footer-row">
+          <button class="lc-ghost-btn" type="button" (click)="skipAyah()">Skip</button>
+          <div class="lc-mic-wrap">
+            <div class="lc-mic-ring" [class.active]="isRecording()"></div>
+            <div class="lc-mic-ring lc-mic-ring--outer" [class.active]="isRecording()"></div>
+            <button
+              class="lc-mic-btn"
+              [class.lc-mic-btn--active]="isRecording()"
+              type="button"
+              (click)="stopRecording()"
+              title="Done reciting">
+              <svg viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3z"/>
+                <path d="M17 11c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z"/>
+              </svg>
+            </button>
+            @if (isRecording()) {
+              <div class="lc-waveform">
+                <span class="lc-wave-bar"></span>
+                <span class="lc-wave-bar"></span>
+                <span class="lc-wave-bar"></span>
+                <span class="lc-wave-bar"></span>
+                <span class="lc-wave-bar"></span>
+                <span class="lc-wave-bar"></span>
+                <span class="lc-wave-bar"></span>
+              </div>
+            } @else {
+              <span class="lc-mic-hint">Starting mic...</span>
+            }
+          </div>
+          <div class="lc-spacer"></div>
+        </div>
+      }
+
+      @if (practiceState() === 'processing') {
+        <div class="lc-footer-row lc-footer-row--center">
+          <div class="livecheck-spinner"></div>
+          <span class="lc-processing-txt">AI is checking your recitation...</span>
+        </div>
+      }
+
+      @if (practiceState() === 'result') {
+        <div class="lc-footer-row">
+          <button class="lc-ghost-btn" type="button" (click)="stopSession()">End Session</button>
+          <button class="lc-btn lc-btn--primary lc-btn--wide" type="button" (click)="nextPracticeAyah()">
+            Next Ayah
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <polyline points="9 18 15 12 9 6"/>
+            </svg>
+          </button>
+          <div class="lc-spacer"></div>
+        </div>
+      }
+
+    </footer>
+
+  </div>
+}

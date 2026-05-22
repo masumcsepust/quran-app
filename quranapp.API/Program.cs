@@ -8,6 +8,7 @@ using quranapp.API.Data;
 using quranapp.API.Repositories;
 using quranapp.API.Services;
 using Scalar.AspNetCore;
+using StackExchange.Redis;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -28,7 +29,14 @@ builder.Services.AddSingleton(sp =>
 builder.Services.AddSingleton<ITranscriptionService, AzureSpeechTranscriptionService>();
 builder.Services.AddSingleton<IStreamingTranscriptionService, AzureStreamingTranscriptionService>();
 builder.Services.AddSingleton<IAzureTtsService, AzureTtsService>();
+builder.Services.AddSingleton<IAzurePronunciationAssessmentService, AzurePronunciationAssessmentService>();
 builder.Services.AddSingleton<IWordMatchingService, WordMatchingService>();
+
+// ── Redis ─────────────────────────────────────────────────────────────────
+var redisConn = builder.Configuration["Redis:ConnectionString"] ?? "localhost:6379";
+builder.Services.AddSingleton<IConnectionMultiplexer>(_ => ConnectionMultiplexer.Connect(redisConn));
+builder.Services.AddSingleton<IReadingSessionService, ReadingSessionService>();
+builder.Services.AddSingleton<ISurahCacheService, SurahCacheService>();
 
 builder.Services.AddDbContext<QuranAppDbContext>(options =>
 {
@@ -52,11 +60,16 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             ValidateIssuerSigningKey = true,
             ValidIssuer = builder.Configuration["Jwt:Issuer"],
             ValidAudience = builder.Configuration["Jwt:Audience"],
-            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtKey))
+            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtKey)),
+            RoleClaimType = "role"
         };
     });
 
-builder.Services.AddAuthorization();
+builder.Services.AddAuthorization(options =>
+{
+    options.AddPolicy("AdminOnly", policy => policy.RequireRole("Admin"));
+    options.AddPolicy("ImamOrAdmin", policy => policy.RequireRole("Imam", "Admin"));
+});
 
 builder.Services.AddScoped<IUserProgressRepository, UserProgressRepository>();
 builder.Services.AddScoped<IUserProgressService, UserProgressService>();
@@ -84,7 +97,7 @@ if (app.Environment.IsDevelopment())
     });
 }
 
-app.UseHttpsRedirection();
+if (!app.Environment.IsDevelopment()) app.UseHttpsRedirection();
 app.UseWebSockets(); // must be before MapControllers so the WS upgrade is intercepted
 app.UseAuthentication();
 app.UseAuthorization();

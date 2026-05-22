@@ -6,7 +6,7 @@ namespace quranapp.API.Controllers;
 
 [ApiController]
 [Route("api/v1/quran")]
-[Authorize]
+//[Authorize]
 public sealed class QuranController : ControllerBase
 {
     private readonly IQuranService _quranService;

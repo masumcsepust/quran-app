@@ -1,0 +1,108 @@
+<div class="admin-surahs">
+  <div class="page-header">
+    <h2>Surahs</h2>
+    <button class="btn-primary" (click)="openCreate()">+ Add Surah</button>
+  </div>
+
+  <div class="alert error"   *ngIf="error()">{{ error() }}</div>
+  <div class="alert success" *ngIf="success()">{{ success() }}</div>
+
+  <!-- Create form -->
+  <div class="form-card" *ngIf="showCreate()">
+    <h3>New Surah</h3>
+    <ng-container *ngTemplateOutlet="surahForm; context: { submitFn: submitCreate.bind(this) }"></ng-container>
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Arabic Name</th>
+        <th>Transliteration</th>
+        <th>Translation (EN)</th>
+        <th>Translation (BN)</th>
+        <th>Ayahs</th>
+        <th>Type</th>
+        <th>Juz</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <ng-container *ngFor="let s of surahs()">
+        <tr *ngIf="editingId() === s.id; else readRow" class="editing-row">
+          <td colspan="9">
+            <div class="form-card inline-edit">
+              <h3>Edit — {{ s.nameTransliterated }}</h3>
+              <ng-container *ngTemplateOutlet="surahForm; context: { submitFn: submitEdit.bind(this, s.id) }"></ng-container>
+            </div>
+          </td>
+        </tr>
+
+        <ng-template #readRow>
+          <tr>
+            <td>{{ s.number }}</td>
+            <td class="arabic">{{ s.arabicName }}</td>
+            <td>{{ s.nameTransliterated }}</td>
+            <td>{{ s.nameTranslation }}</td>
+            <td>{{ s.nameTranslationBn }}</td>
+            <td>{{ s.totalAyahs }}</td>
+            <td><span class="badge" [ngClass]="s.revelationType === 'Meccan' ? 'badge-meccan' : 'badge-medinan'">{{ s.revelationType }}</span></td>
+            <td>{{ s.juzNumber }}</td>
+            <td class="actions">
+              <button class="btn-edit"   (click)="openEdit(s)">Edit</button>
+              <a class="btn-ayahs" [routerLink]="['/admin/surahs', s.id, 'ayahs']">Ayahs</a>
+              <button class="btn-delete" (click)="delete(s.id, s.nameTransliterated)">Delete</button>
+            </td>
+          </tr>
+        </ng-template>
+      </ng-container>
+
+      <tr *ngIf="surahs().length === 0">
+        <td colspan="9" class="empty">No surahs found.</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<ng-template #surahForm let-submitFn="submitFn">
+  <div class="form-grid">
+    <label>
+      Number (1–114)
+      <input type="number" [(ngModel)]="form.number" min="1" max="114" />
+    </label>
+    <label>
+      Arabic Name
+      <input [(ngModel)]="form.arabicName" class="arabic-input" placeholder="الفاتحة" />
+    </label>
+    <label>
+      Transliteration
+      <input [(ngModel)]="form.nameTransliterated" placeholder="Al-Fatiha" />
+    </label>
+    <label>
+      Translation (EN)
+      <input [(ngModel)]="form.nameTranslation" placeholder="The Opening" />
+    </label>
+    <label>
+      Translation (BN)
+      <input [(ngModel)]="form.nameTranslationBn" placeholder="সূচনা" />
+    </label>
+    <label>
+      Total Ayahs
+      <input type="number" [(ngModel)]="form.totalAyahs" min="1" max="286" />
+    </label>
+    <label>
+      Revelation Type
+      <select [(ngModel)]="form.revelationType">
+        <option *ngFor="let t of revelationTypes" [value]="t">{{ t }}</option>
+      </select>
+    </label>
+    <label>
+      Juz Number (1–30)
+      <input type="number" [(ngModel)]="form.juzNumber" min="1" max="30" />
+    </label>
+  </div>
+  <div class="form-actions">
+    <button class="btn-primary" (click)="submitFn()">Save</button>
+    <button class="btn-cancel"  (click)="cancelForm()">Cancel</button>
+  </div>
+</ng-template>

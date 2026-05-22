@@ -31,6 +31,7 @@ public sealed class QuranAppDbContext : DbContext
     public DbSet<ImamPostComment> ImamPostComments => Set<ImamPostComment>();
     public DbSet<ImamPostReaction> ImamPostReactions => Set<ImamPostReaction>();
     public DbSet<ImamPostReview> ImamPostReviews => Set<ImamPostReview>();
+    public DbSet<Word> Words => Set<Word>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

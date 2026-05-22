@@ -1,0 +1,207 @@
+.admin-words {
+  padding: 2rem;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1.25rem;
+  h2 { font-size: 1.5rem; font-weight: 600; margin: 0; }
+}
+
+.header-actions {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.alert {
+  padding: 0.6rem 1rem;
+  border-radius: 4px;
+  margin-bottom: 0.75rem;
+  font-size: 0.9rem;
+  &.error   { background: #fde8e8; color: #c0392b; }
+  &.success { background: #e8f5e9; color: #27ae60; }
+}
+
+.selectors {
+  display: flex;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+
+  label {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: #444;
+    flex: 1;
+
+    select {
+      padding: 0.45rem 0.6rem;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      font-size: 0.9rem;
+      background: #fff;
+      &:focus { outline: none; border-color: #4a7cff; }
+      &:disabled { background: #f5f5f5; color: #aaa; cursor: not-allowed; }
+    }
+  }
+}
+
+.upload-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  background: #f7f7f7;
+  border: 1px dashed #ccc;
+  border-radius: 6px;
+  padding: 0.6rem 1rem;
+  margin-bottom: 1.25rem;
+  flex-wrap: wrap;
+
+  .upload-label {
+    display: flex;
+    flex-direction: column;
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: #555;
+    gap: 0.2rem;
+  }
+
+  .file-name {
+    font-size: 0.8rem;
+    color: #333;
+    max-width: 200px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .upload-hint {
+    font-size: 0.75rem;
+    color: #999;
+    margin-left: auto;
+  }
+}
+
+.empty-state {
+  text-align: center;
+  color: #999;
+  padding: 3rem;
+  font-size: 0.95rem;
+  border: 1px dashed #e0e0e0;
+  border-radius: 8px;
+  margin-bottom: 1.5rem;
+}
+
+.form-card {
+  background: #fafafa;
+  border: 1px solid #e0e0e0;
+  border-radius: 8px;
+  padding: 1.25rem 1.5rem;
+  margin-bottom: 1.5rem;
+  h3 { margin: 0 0 1rem; font-size: 1rem; font-weight: 600; }
+  &.inline-edit { margin: 0.5rem 0; }
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: 100px repeat(3, 1fr);
+  gap: 0.85rem;
+
+  label {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: #444;
+    &.col-span-2 { grid-column: span 2; }
+  }
+
+  input {
+    padding: 0.4rem 0.6rem;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    font-size: 0.9rem;
+    font-family: inherit;
+    &:focus { outline: none; border-color: #4a7cff; }
+  }
+
+  .arabic-input {
+    font-size: 1.4rem;
+    font-family: 'Amiri', 'Traditional Arabic', serif;
+  }
+}
+
+.form-actions {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+
+  th {
+    text-align: left;
+    padding: 0.6rem;
+    background: #f5f5f5;
+    border-bottom: 2px solid #ddd;
+    font-weight: 600;
+  }
+
+  td {
+    padding: 0.5rem 0.6rem;
+    border-bottom: 1px solid #eee;
+    vertical-align: middle;
+  }
+
+  tr:hover td { background: #fafafa; }
+}
+
+.order-num {
+  font-weight: 700;
+  font-size: 0.95rem;
+  text-align: center;
+  color: #7c3aed;
+  width: 50px;
+}
+
+.arabic {
+  direction: rtl;
+  font-family: 'Amiri', 'Traditional Arabic', serif;
+  font-size: 1.3rem;
+}
+
+.text-cell { color: #444; font-size: 0.83rem; }
+
+.actions { display: flex; gap: 0.35rem; white-space: nowrap; }
+
+button {
+  padding: 0.25rem 0.65rem;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 0.8rem;
+  font-weight: 500;
+  transition: opacity 0.15s;
+  &:hover:not(:disabled) { opacity: 0.8; }
+  &:disabled { opacity: 0.5; cursor: not-allowed; }
+}
+
+.btn-primary  { background: #4a7cff; color: #fff; }
+.btn-process  { background: #7c3aed; color: #fff; padding: 0.3rem 0.9rem; }
+.btn-upload   { background: #0ea5e9; color: #fff; }
+.btn-edit     { background: #e8f0fe; color: #1a56db; }
+.btn-delete   { background: #fde8e8; color: #c0392b; }
+.btn-cancel   { background: #f0f0f0; color: #555; }
+
+.empty { text-align: center; color: #999; padding: 2.5rem; }

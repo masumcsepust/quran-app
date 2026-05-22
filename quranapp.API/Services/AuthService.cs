@@ -37,7 +37,7 @@ public sealed class AuthService : IAuthService
         await _userRepository.AddAsync(user, cancellationToken);
         await _userRepository.SaveChangesAsync(cancellationToken);
 
-        return new AuthResult(true, GenerateToken(user), user.Id, user.Username, user.Email);
+        return new AuthResult(true, GenerateToken(user), user.Id, user.Username, user.Email, user.Role.ToString());
     }
 
     public async Task<AuthResult> LoginAsync(string email, string password, CancellationToken cancellationToken)
@@ -47,7 +47,7 @@ public sealed class AuthService : IAuthService
         if (user is null || !BCrypt.Net.BCrypt.Verify(password, user.PasswordHash))
             return new AuthResult(false, Error: "Invalid email or password.");
 
-        return new AuthResult(true, GenerateToken(user), user.Id, user.Username, user.Email);
+        return new AuthResult(true, GenerateToken(user), user.Id, user.Username, user.Email, user.Role.ToString());
     }
 
     private string GenerateToken(User user)
@@ -63,6 +63,7 @@ public sealed class AuthService : IAuthService
             new Claim(JwtRegisteredClaimNames.Sub, user.Id.ToString()),
             new Claim(JwtRegisteredClaimNames.Email, user.Email),
             new Claim("username", user.Username),
+            new Claim("role", user.Role.ToString()),
             new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString())
         };
 

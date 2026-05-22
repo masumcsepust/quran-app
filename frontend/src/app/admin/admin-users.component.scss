@@ -1,0 +1,120 @@
+.admin-users {
+  padding: 2rem;
+  max-width: 960px;
+  margin: 0 auto;
+
+  h2 {
+    margin-bottom: 1.5rem;
+    font-size: 1.5rem;
+    font-weight: 600;
+  }
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  margin-bottom: 1rem;
+
+  label {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.9rem;
+  }
+
+  select {
+    padding: 0.3rem 0.6rem;
+    border-radius: 4px;
+    border: 1px solid #ccc;
+  }
+
+  .count {
+    margin-left: auto;
+    font-size: 0.85rem;
+    color: #666;
+  }
+}
+
+.alert {
+  padding: 0.6rem 1rem;
+  border-radius: 4px;
+  margin-bottom: 0.75rem;
+  font-size: 0.9rem;
+
+  &.error { background: #fde8e8; color: #c0392b; }
+  &.success { background: #e8f5e9; color: #27ae60; }
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+
+  th {
+    text-align: left;
+    padding: 0.6rem 0.75rem;
+    background: #f5f5f5;
+    border-bottom: 2px solid #ddd;
+    font-weight: 600;
+  }
+
+  td {
+    padding: 0.55rem 0.75rem;
+    border-bottom: 1px solid #eee;
+    vertical-align: middle;
+  }
+
+  tr:hover td { background: #fafafa; }
+}
+
+.inline-input {
+  padding: 0.3rem 0.5rem;
+  border: 1px solid #aaa;
+  border-radius: 4px;
+  font-size: 0.85rem;
+  width: 100%;
+}
+
+.role-badge {
+  display: inline-block;
+  padding: 0.2rem 0.6rem;
+  border-radius: 12px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+
+  &.role-admin   { background: #fde8e8; color: #c0392b; }
+  &.role-imam    { background: #e8f0fe; color: #1a56db; }
+  &.role-student { background: #e8f5e9; color: #27ae60; }
+}
+
+.actions {
+  display: flex;
+  gap: 0.4rem;
+  white-space: nowrap;
+
+  button {
+    padding: 0.25rem 0.6rem;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 0.82rem;
+    font-weight: 500;
+    transition: opacity 0.15s;
+
+    &:hover { opacity: 0.8; }
+  }
+
+  .btn-edit   { background: #e8f0fe; color: #1a56db; }
+  .btn-delete { background: #fde8e8; color: #c0392b; }
+  .btn-save   { background: #e8f5e9; color: #27ae60; }
+  .btn-cancel { background: #f5f5f5; color: #555; }
+}
+
+.empty {
+  text-align: center;
+  color: #999;
+  padding: 2rem;
+}

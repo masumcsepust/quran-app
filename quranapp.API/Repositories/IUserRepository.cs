@@ -12,7 +12,13 @@ public interface IUserRepository
 
     Task<bool> ExistsByUsernameAsync(string username, CancellationToken cancellationToken);
 
+    Task<List<User>> GetAllAsync(CancellationToken cancellationToken);
+
+    Task<List<User>> GetByRoleAsync(UserRole role, CancellationToken cancellationToken);
+
     Task AddAsync(User user, CancellationToken cancellationToken);
+
+    void Delete(User user);
 
     Task<int> SaveChangesAsync(CancellationToken cancellationToken);
 }

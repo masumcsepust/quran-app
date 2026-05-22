@@ -1,0 +1,133 @@
+.admin-surahs {
+  padding: 2rem;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1.5rem;
+  h2 { font-size: 1.5rem; font-weight: 600; margin: 0; }
+}
+
+.alert {
+  padding: 0.6rem 1rem;
+  border-radius: 4px;
+  margin-bottom: 0.75rem;
+  font-size: 0.9rem;
+  &.error   { background: #fde8e8; color: #c0392b; }
+  &.success { background: #e8f5e9; color: #27ae60; }
+}
+
+.form-card {
+  background: #fafafa;
+  border: 1px solid #e0e0e0;
+  border-radius: 8px;
+  padding: 1.25rem 1.5rem;
+  margin-bottom: 1.5rem;
+  h3 { margin: 0 0 1rem; font-size: 1rem; font-weight: 600; }
+  &.inline-edit { margin: 0.5rem 0; }
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.85rem;
+
+  label {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: #444;
+  }
+
+  input, select {
+    padding: 0.4rem 0.6rem;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    font-size: 0.9rem;
+    &:focus { outline: none; border-color: #4a7cff; }
+  }
+
+  .arabic-input { font-size: 1.2rem; direction: rtl; }
+}
+
+.form-actions {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+
+  th {
+    text-align: left;
+    padding: 0.6rem 0.6rem;
+    background: #f5f5f5;
+    border-bottom: 2px solid #ddd;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  td {
+    padding: 0.5rem 0.6rem;
+    border-bottom: 1px solid #eee;
+    vertical-align: middle;
+  }
+
+  tr:hover td { background: #fafafa; }
+}
+
+.arabic {
+  font-size: 1.2rem;
+  direction: rtl;
+  font-family: 'Amiri', 'Traditional Arabic', serif;
+}
+
+.badge {
+  display: inline-block;
+  padding: 0.15rem 0.5rem;
+  border-radius: 10px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  &-meccan  { background: #fff3e0; color: #e65100; }
+  &-medinan { background: #e8f5e9; color: #27ae60; }
+}
+
+.actions {
+  display: flex;
+  gap: 0.35rem;
+  white-space: nowrap;
+}
+
+button, a.btn-ayahs {
+  display: inline-block;
+  padding: 0.25rem 0.6rem;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 0.8rem;
+  font-weight: 500;
+  text-decoration: none;
+  transition: opacity 0.15s;
+  &:hover { opacity: 0.8; }
+}
+
+.btn-primary { background: #4a7cff; color: #fff; }
+.btn-edit    { background: #e8f0fe; color: #1a56db; }
+.btn-ayahs   { background: #f3e8ff; color: #7c3aed; }
+.btn-delete  { background: #fde8e8; color: #c0392b; }
+.btn-cancel  { background: #f0f0f0; color: #555; }
+
+.empty {
+  text-align: center;
+  color: #999;
+  padding: 2rem;
+}

@@ -17,6 +17,17 @@ public interface IStreamingTranscriptionService
         ChannelReader<byte[]> audioChunks,
         Action<string> onPartial,
         CancellationToken ct = default);
+
+    /// <summary>
+    /// Like <see cref="TranscribeAsync"/> but fires <paramref name="onSegment"/>
+    /// for every committed (Recognized) segment instead of accumulating a return value.
+    /// Used for continuous free-recitation where callers process segments individually.
+    /// </summary>
+    Task StreamAsync(
+        ChannelReader<byte[]> audioChunks,
+        Action<string> onPartial,
+        Action<string> onSegment,
+        CancellationToken ct = default);
 }
 
 public sealed class AzureStreamingTranscriptionService : IStreamingTranscriptionService
@@ -94,6 +105,56 @@ public sealed class AzureStreamingTranscriptionService : IStreamingTranscription
 
         _log.LogInformation("Streaming transcription complete: {Text}", result);
         return result;
+    }
+
+    public async Task StreamAsync(
+        ChannelReader<byte[]> audioChunks,
+        Action<string> onPartial,
+        Action<string> onSegment,
+        CancellationToken ct = default)
+    {
+        var format = AudioStreamFormat.GetWaveFormatPCM(16000, 16, 1);
+        using var pushStream = AudioInputStream.CreatePushStream(format);
+
+        var speechConfig = SpeechConfig.FromSubscription(_subscriptionKey, _region);
+        speechConfig.SpeechRecognitionLanguage = "ar-SA";
+
+        using var audioConfig = AudioConfig.FromStreamInput(pushStream);
+        using var recognizer  = new SpeechRecognizer(speechConfig, audioConfig);
+
+        var sessionEnd = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        recognizer.Recognizing += (_, e) =>
+        {
+            if (e.Result.Reason == ResultReason.RecognizingSpeech &&
+                !string.IsNullOrWhiteSpace(e.Result.Text))
+                onPartial(e.Result.Text);
+        };
+
+        recognizer.Recognized += (_, e) =>
+        {
+            if (e.Result.Reason == ResultReason.RecognizedSpeech &&
+                !string.IsNullOrWhiteSpace(e.Result.Text))
+                onSegment(e.Result.Text);
+        };
+
+        recognizer.SessionStopped += (_, _) => sessionEnd.TrySetResult();
+
+        recognizer.Canceled += (_, e) =>
+        {
+            if (e.Reason == CancellationReason.EndOfStream)
+                sessionEnd.TrySetResult();
+            else
+                sessionEnd.TrySetException(new InvalidOperationException(
+                    $"Azure Speech cancelled ({e.Reason}): {e.ErrorDetails}"));
+        };
+
+        await recognizer.StartContinuousRecognitionAsync();
+        await PipeAudioThroughFfmpegAsync(audioChunks, pushStream, ct);
+        pushStream.Close();
+
+        await sessionEnd.Task.WaitAsync(TimeSpan.FromSeconds(30), ct);
+        await recognizer.StopContinuousRecognitionAsync();
     }
 
     // Converts browser audio (any format ffmpeg understands) to raw PCM via pipe

@@ -1,0 +1,101 @@
+<div class="admin-ayahs">
+  <div class="breadcrumb">
+    <a routerLink="/admin/surahs">← Surahs</a>
+    <span *ngIf="surah()"> / {{ surah()!.nameTransliterated }} ({{ surah()!.arabicName }})</span>
+  </div>
+
+  <div class="page-header">
+    <h2>Ayahs — {{ surah()?.nameTransliterated ?? 'Loading…' }}</h2>
+    <button class="btn-primary" (click)="openCreate()">+ Add Ayah</button>
+  </div>
+
+  <div class="alert error"   *ngIf="error()">{{ error() }}</div>
+  <div class="alert success" *ngIf="success()">{{ success() }}</div>
+
+  <!-- Create form -->
+  <div class="form-card" *ngIf="showCreate()">
+    <h3>New Ayah</h3>
+    <ng-container *ngTemplateOutlet="ayahForm; context: { submitFn: submitCreate.bind(this) }"></ng-container>
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th>No.</th>
+        <th>Arabic Text</th>
+        <th>Arabic HTML</th>
+        <th>Translation (EN)</th>
+        <th>Translation (BN)</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <ng-container *ngFor="let a of ayahs()">
+        <tr *ngIf="editingId() === a.id; else readRow" class="editing-row">
+          <td colspan="6">
+            <div class="form-card inline-edit">
+              <h3>Edit Ayah {{ a.number }}</h3>
+              <ng-container *ngTemplateOutlet="ayahForm; context: { submitFn: submitEdit.bind(this, a.id) }"></ng-container>
+            </div>
+          </td>
+        </tr>
+
+        <ng-template #readRow>
+          <tr>
+            <td class="ayah-num">{{ a.number }}</td>
+            <td class="arabic">{{ a.arabicText }}</td>
+            <td class="html-preview" [innerHTML]="a.arabicHtml"></td>
+            <td class="translation">{{ a.translation }}</td>
+            <td class="translation">{{ a.translationBn }}</td>
+            <td class="actions">
+              <button class="btn-edit"   (click)="openEdit(a)">Edit</button>
+              <button class="btn-delete" (click)="delete(a.id, a.number)">Delete</button>
+            </td>
+          </tr>
+        </ng-template>
+      </ng-container>
+
+      <tr *ngIf="ayahs().length === 0">
+        <td colspan="6" class="empty">No ayahs found for this surah.</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<ng-template #ayahForm let-submitFn="submitFn">
+  <div class="form-grid">
+    <label>
+      Ayah Number
+      <input type="number" [(ngModel)]="form.number" min="1" max="286" />
+    </label>
+
+    <label class="col-span-3">
+      Arabic Text
+      <input [(ngModel)]="form.arabicText" class="arabic-input" placeholder="بِسۡمِ ٱللَّهِ…" />
+    </label>
+
+    <label class="col-span-2">
+      Arabic HTML (with tajweed spans)
+      <textarea [(ngModel)]="form.arabicHtml" rows="3" spellcheck="false"></textarea>
+    </label>
+
+    <label class="col-span-2">
+      Translation (EN)
+      <textarea [(ngModel)]="form.translation" rows="3"></textarea>
+    </label>
+
+    <label class="col-span-2">
+      Translation (BN)
+      <textarea [(ngModel)]="form.translationBn" rows="3"></textarea>
+    </label>
+
+    <label class="col-span-2">
+      HTML Preview
+      <div class="html-preview-box arabic" [innerHTML]="form.arabicHtml || form.arabicText"></div>
+    </label>
+  </div>
+  <div class="form-actions">
+    <button class="btn-primary" (click)="submitFn()">Save</button>
+    <button class="btn-cancel"  (click)="cancelForm()">Cancel</button>
+  </div>
+</ng-template>

@@ -59,6 +59,7 @@ Controllers/
  AuthController.cs
  ImamHiringController.cs
  LearningController.cs
+ LetterPronunciationController.cs
  LipSyncController.cs
  ProfileController.cs
  PronunciationController.cs
@@ -146,6 +147,7 @@ Repositories/
 Services/
  AuthService.cs
  AzureCognitiveSpeechAudioToTextService.cs
+ AzurePronunciationAssessmentService.cs
  AzureSpeechTranscriptionService.cs
  AzureStreamingTranscriptionService.cs
  AzureTtsService.cs

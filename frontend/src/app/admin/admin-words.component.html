@@ -1,0 +1,134 @@
+<div class="admin-words">
+
+  <div class="page-header">
+    <h2>Words</h2>
+    <div class="header-actions" *ngIf="selectedSurahId()">
+      <button class="btn-process" [disabled]="processing()" (click)="processWords()">
+        {{ processing() ? 'Processing…' : '⚙ Process Surah Words' }}
+      </button>
+      <button class="btn-primary" [disabled]="!selectedAyahId()" (click)="openCreate()">+ Add Word</button>
+    </div>
+  </div>
+
+  <!-- Alerts -->
+  <div class="alert error"   *ngIf="error()">{{ error() }}</div>
+  <div class="alert success" *ngIf="success()">{{ success() }}</div>
+
+  <!-- Surah / Ayah selectors -->
+  <div class="selectors">
+    <label>
+      <span>Surah</span>
+      <select [ngModel]="selectedSurahId()" (ngModelChange)="onSurahChange($event)">
+        <option [ngValue]="null">— Select Surah —</option>
+        <option *ngFor="let s of surahs()" [ngValue]="s.id">
+          {{ s.number }}. {{ s.nameTransliterated }} ({{ s.arabicName }})
+        </option>
+      </select>
+    </label>
+
+    <label>
+      <span>Ayah</span>
+      <select [ngModel]="selectedAyahId()" (ngModelChange)="onAyahChange($event)" [disabled]="!selectedSurahId()">
+        <option [ngValue]="null">— Select Ayah —</option>
+        <option *ngFor="let a of ayahs()" [ngValue]="a.id">
+          {{ a.number }} — {{ a.arabicText | slice:0:40 }}…
+        </option>
+      </select>
+    </label>
+  </div>
+
+  <!-- Excel upload (requires ayah selected) -->
+  <div class="upload-bar" *ngIf="selectedAyahId()">
+    <label class="upload-label">
+      <span>Bulk upload (.xlsx)</span>
+      <input type="file" accept=".xlsx,.xls" (change)="onFileChange($event)" />
+    </label>
+    <button class="btn-upload" [disabled]="!selectedFile || uploading()" (click)="uploadExcel()">
+      {{ uploading() ? 'Uploading…' : 'Upload Excel' }}
+    </button>
+    <span class="file-name" *ngIf="selectedFile">{{ selectedFile.name }}</span>
+    <span class="upload-hint">Columns: word_ordered | text_ar | text_bn | text_en (row 1 = header)</span>
+  </div>
+
+  <!-- No surah selected -->
+  <div class="empty-state" *ngIf="!selectedSurahId()">
+    Select a surah to get started.
+  </div>
+
+  <!-- Surah selected, no ayah yet -->
+  <div class="empty-state" *ngIf="selectedSurahId() && !selectedAyahId()">
+    Select an ayah to view its words, or click <strong>⚙ Process Surah Words</strong> to auto-populate all ayahs.
+  </div>
+
+  <!-- Create form -->
+  <div class="form-card" *ngIf="showCreate()">
+    <h3>New Word</h3>
+    <ng-container *ngTemplateOutlet="wordForm; context: { submitFn: submitCreate.bind(this) }"></ng-container>
+  </div>
+
+  <!-- Words table -->
+  <table *ngIf="selectedAyahId()">
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Arabic (text_ar)</th>
+        <th>Bengali (text_bn)</th>
+        <th>English (text_en)</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <ng-container *ngFor="let w of words()">
+        <tr *ngIf="editingId() === w.id; else readRow" class="editing-row">
+          <td colspan="5">
+            <div class="form-card inline-edit">
+              <h3>Edit Word #{{ w.wordOrdered }}</h3>
+              <ng-container *ngTemplateOutlet="wordForm; context: { submitFn: submitEdit.bind(this, w.id) }"></ng-container>
+            </div>
+          </td>
+        </tr>
+        <ng-template #readRow>
+          <tr>
+            <td class="order-num">{{ w.wordOrdered }}</td>
+            <td class="arabic">{{ w.textAr }}</td>
+            <td class="text-cell">{{ w.textBn || '—' }}</td>
+            <td class="text-cell">{{ w.textEn || '—' }}</td>
+            <td class="actions">
+              <button class="btn-edit"   (click)="openEdit(w)">Edit</button>
+              <button class="btn-delete" (click)="delete(w.id, w.wordOrdered)">Delete</button>
+            </td>
+          </tr>
+        </ng-template>
+      </ng-container>
+
+      <tr *ngIf="words().length === 0">
+        <td colspan="5" class="empty">No words yet. Use "Process Surah Words" or add manually.</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<ng-template #wordForm let-submitFn="submitFn">
+  <div class="form-grid">
+    <label>
+      Word Order
+      <input type="number" [(ngModel)]="form.wordOrdered" min="1" />
+    </label>
+    <label class="col-span-2">
+      Arabic (text_ar) *
+      <input [(ngModel)]="form.textAr" class="arabic-input" placeholder="كَلِمَة" dir="rtl" />
+    </label>
+    <label>
+      Bengali (text_bn)
+      <input [(ngModel)]="form.textBn" placeholder="শব্দ" />
+    </label>
+    <label>
+      English (text_en)
+      <input [(ngModel)]="form.textEn" placeholder="word" />
+    </label>
+  </div>
+  <div class="form-actions">
+    <button class="btn-primary" (click)="submitFn()">Save</button>
+    <button class="btn-cancel"  (click)="cancelForm()">Cancel</button>
+  </div>
+</ng-template>

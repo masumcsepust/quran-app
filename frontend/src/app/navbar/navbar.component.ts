@@ -42,6 +42,8 @@ export class NavbarComponent implements OnInit {
     this.auth.currentUser()?.username ?? 'Learner'
   );
 
+  readonly isAdmin = computed(() => this.auth.currentUser()?.role === 'Admin');
+
   readonly pageTitle = computed(() => {
     const url = this.currentUrl();
     if (url.startsWith('/dashboard'))    return 'Dashboard';
@@ -51,7 +53,13 @@ export class NavbarComponent implements OnInit {
     if (url.startsWith('/reading'))      return 'Quran Reading';
     if (url.startsWith('/imam-hiring'))       return 'Imam Hiring';
     if (url.startsWith('/live-verification')) return 'Live Check';
+    if (url.startsWith('/letters'))           return 'Arabic Letters';
     if (url.startsWith('/profile'))           return 'My Profile';
+    if (url.startsWith('/admin/users'))         return 'Manage Users';
+    if (url.startsWith('/admin/letters'))       return 'Manage Letters';
+    if (url.match(/\/admin\/surahs\/\d+\/ayahs\/\d+\/words/)) return 'Manage Words';
+    if (url.match(/\/admin\/surahs\/\d+\/ayahs/)) return 'Manage Ayahs';
+    if (url.startsWith('/admin/surahs'))        return 'Manage Surahs';
     return 'NurQalam';
   });
 
@@ -62,13 +70,14 @@ export class NavbarComponent implements OnInit {
     { path: '/lesson/tajweed', label: 'Lessons',   icon: 'lesson'  },
     { path: '/reading',       label: 'Reading',    icon: 'reading' },
     { path: '/imam-hiring',      label: 'Imam Hiring', icon: 'hire'  },
-    { path: '/live-verification', label: 'Live Check', icon: 'live'  },
+    { path: '/live-verification', label: 'Live Check', icon: 'live' },
   ];
 
   isActive(path: string): boolean {
     const url = this.currentUrl();
     if (path === '/lesson/tajweed')  return url.startsWith('/lesson');
     if (path === '/pronunciation')   return url.startsWith('/pronunciation');
+    if (path === '/admin/surahs')    return url.startsWith('/admin/surahs');
     return url.startsWith(path);
   }
 

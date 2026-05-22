@@ -37,9 +37,29 @@ public sealed class UserRepository : IUserRepository
             .AnyAsync(x => x.Username == username, cancellationToken);
     }
 
+    public Task<List<User>> GetAllAsync(CancellationToken cancellationToken)
+    {
+        return _dbContext.Users
+            .OrderBy(u => u.CreatedAt)
+            .ToListAsync(cancellationToken);
+    }
+
+    public Task<List<User>> GetByRoleAsync(UserRole role, CancellationToken cancellationToken)
+    {
+        return _dbContext.Users
+            .Where(u => u.Role == role)
+            .OrderBy(u => u.CreatedAt)
+            .ToListAsync(cancellationToken);
+    }
+
     public async Task AddAsync(User user, CancellationToken cancellationToken)
     {
         await _dbContext.Users.AddAsync(user, cancellationToken);
+    }
+
+    public void Delete(User user)
+    {
+        _dbContext.Users.Remove(user);
     }
 
     public Task<int> SaveChangesAsync(CancellationToken cancellationToken)

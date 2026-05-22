@@ -1,230 +1,459 @@
-<!-- ══════════════════════════════════════════════════════════════════════════
-     Pronunciation Studio — full-page layout
-══════════════════════════════════════════════════════════════════════════ -->
-<div class="studio">
+<div class="page">
 
-  <!-- ── Letter Navigation Sidebar ──────────────────────────────────────── -->
-  <aside class="letter-nav">
-    <div class="nav-header">
-      <a routerLink="/dashboard" class="back-btn" title="Dashboard">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+  <!-- ── Header ──────────────────────────────────────────────────────────── -->
+  <header class="site-header">
+    <a routerLink="/dashboard" class="hdr-back" title="Dashboard">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+        <polyline points="15 18 9 12 15 6"/>
+      </svg>
+    </a>
+    <h1 class="hdr-title">আরবি বর্ণমালা শিখি &ndash; Azure AI &amp; SVG দ্বারা পরিচালিত</h1>
+    <div class="hdr-nav">
+      <button class="hdr-nav-btn" [disabled]="!prevId()" (click)="navigate(prevId())" title="Previous">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="16" height="16">
           <polyline points="15 18 9 12 15 6"/>
         </svg>
-      </a>
-      <div class="nav-title">
-        <span class="nav-label">Pronunciation</span>
-        <span class="nav-count">{{ letters().length }} letters</span>
-      </div>
+      </button>
+      <button class="hdr-nav-btn" [disabled]="!nextId()" (click)="navigate(nextId())" title="Next">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="16" height="16">
+          <polyline points="9 18 15 12 9 6"/>
+        </svg>
+      </button>
     </div>
+  </header>
 
-    <div class="letter-grid">
-      @for (l of letters(); track l.id) {
-        <a
-          class="letter-tile"
-          [routerLink]="['/pronunciation', l.id]"
-          [class.letter-tile--active]="letter()?.id === l.id"
-          [title]="l.letterName"
-        >
-          <span class="tile-char">{{ l.arabicChar }}</span>
-          <span class="tile-name">{{ l.letterName }}</span>
-        </a>
-      }
-
-      @if (!letters().length) {
-        @for (i of [1,2,3,4,5,6]; track i) {
-          <div class="tile-skel"></div>
-        }
-      }
+  <!-- ── Loading skeleton ─────────────────────────────────────────────────── -->
+  @if (isLoading()) {
+    <div class="skel-grid">
+      <div class="skel-col"><div class="sk"></div><div class="sk sk--tall"></div></div>
+      <div class="skel-col"><div class="sk sk--xl"></div><div class="sk sk--sm"></div></div>
+      <div class="skel-col"><div class="sk"></div><div class="sk"></div><div class="sk"></div></div>
     </div>
-  </aside>
+  }
 
-  <!-- ── Main Stage ─────────────────────────────────────────────────────── -->
-  <main class="stage">
+  <!-- ── Main grid ─────────────────────────────────────────────────────────── -->
+  @if (!isLoading() && letter(); as p) {
+    <div class="main-grid">
 
-    <!-- Loading skeleton -->
-    @if (isLoading()) {
-      <div class="stage-skeleton">
-        <div class="sk sk--hero"></div>
-        <div class="sk sk--bar"></div>
-        <div class="sk sk--player"></div>
-      </div>
-    }
+      <!-- ════════════════════════════════════════════════════════════════════
+           LEFT COLUMN
+      ════════════════════════════════════════════════════════════════════════ -->
+      <div class="col-left">
 
-    <!-- Error -->
-    @if (!isLoading() && error()) {
-      <div class="error-pane">
-        <div class="error-icon">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-            <circle cx="12" cy="12" r="10"/>
-            <line x1="12" y1="8" x2="12" y2="12"/>
-            <line x1="12" y1="16" x2="12.01" y2="16"/>
-          </svg>
-        </div>
-        <p class="error-msg">{{ error() }}</p>
-      </div>
-    }
-
-    <!-- Player -->
-    @if (!isLoading() && !error() && letter(); as p) {
-
-      <!-- ── Viseme Hero ────────────────────────────────────────────────── -->
-      <section class="viseme-hero">
-
-        <!-- Ambient glow ring -->
-        <div class="glow-ring" [class.glow-ring--playing]="isPlaying()"></div>
-        <div class="glow-ring glow-ring--2" [class.glow-ring--playing]="isPlaying()"></div>
-
-        <!-- Face display -->
-        <div class="face-frame" [class.face-frame--playing]="isPlaying()">
-          <img
-            class="face-svg"
-            [src]="currentMouth()"
-            alt="Mouth viseme"
-            (error)="$any($event.target).style.display='none'; emojiEl.style.display='flex'"
-          />
-          <span #emojiEl class="face-emoji" style="display:none">{{ currentEmoji() }}</span>
+        <!-- Progress bar -->
+        <div class="progress-card">
+          <div class="prog-top">
+            <span class="prog-label">Today's Progress</span>
+            <span class="prog-pct">{{ progressPct() }}%</span>
+          </div>
+          <div class="prog-track">
+            <div class="prog-fill" [style.width.%]="progressPct()"></div>
+          </div>
+          <button class="next-btn" [disabled]="!nextId()" (click)="navigate(nextId())">
+            Next Letter
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="14" height="14">
+              <polyline points="9 18 15 12 9 6"/>
+            </svg>
+          </button>
         </div>
 
-        <!-- Viseme badge -->
-        <div class="viseme-badge" [attr.data-key]="currentVisemeKey()">
-          <span class="badge-dot"></span>
-          {{ visemeLabel() }}
-        </div>
-      </section>
+        <!-- Big Arabic letter + SVG mouth viseme -->
+        <div class="letter-card">
+          <div class="geo-pattern" aria-hidden="true"></div>
+          <div class="big-letter" lang="ar">{{ p.arabicChar }}</div>
 
-      <!-- ── Letter Identity Bar ───────────────────────────────────────── -->
-      <div class="identity-bar">
-        <div class="arabic-glyph">{{ p.arabicChar }}</div>
-        <div class="identity-text">
-          <h1 class="identity-name">{{ p.letterName }}</h1>
-          <p class="identity-sub">Makharij al-Huruf · Arabic Phoneme</p>
+          <!-- Viseme bubble: SVG mouth with emoji fallback -->
+          <div class="viseme-bubble" [class.viseme-bubble--active]="isSpeaking()">
+            <img
+              class="viseme-img"
+              [src]="currentMouth()"
+              alt="mouth shape"
+              (error)="$any($event.target).classList.add('viseme-img--hidden')"
+            />
+            <span class="viseme-emoji-back">{{ currentEmoji() }}</span>
+          </div>
         </div>
-        <div class="xp-badge">
-          <svg viewBox="0 0 24 24" fill="currentColor" width="12" height="12">
-            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
-          </svg>
-          +10 XP
+
+        <!-- Word + TTS button -->
+        <div class="word-row-card">
+          @if (currentMeta(); as meta) {
+            <div class="wr-content">
+              <span class="wr-word" lang="ar" dir="rtl">{{ meta.example }}</span>
+              <span class="wr-meaning">{{ meta.exampleMeaning }}</span>
+            </div>
+          } @else {
+            <div class="wr-content">
+              <span class="wr-word" lang="ar" dir="rtl">{{ p.letterName }}</span>
+            </div>
+          }
+          <button
+            class="tts-btn"
+            [class.tts-btn--active]="playingWord() === referenceText()"
+            (click)="speakText(referenceText())"
+            title="Hear pronunciation"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+            </svg>
+          </button>
         </div>
-      </div>
 
-      <!-- ── Custom Audio Player ───────────────────────────────────────── -->
-      <div class="audio-card">
+      </div><!-- /col-left -->
 
-        <!-- Waveform animation -->
-        <div class="waveform" [class.waveform--active]="isPlaying()">
-          @for (bar of waveformBars; track bar) {
-            <div class="wave-bar" [style.animation-delay]="(bar * 0.07) + 's'"></div>
+      <!-- ════════════════════════════════════════════════════════════════════
+           MIDDLE COLUMN
+      ════════════════════════════════════════════════════════════════════════ -->
+      <div class="col-middle">
+
+        <!-- Large visual emoji representing the example word -->
+        <div class="visual-stage">
+          @if (currentMeta(); as meta) {
+            <span class="visual-emoji">{{ meta.emoji }}</span>
+          } @else {
+            <span class="visual-emoji">🔤</span>
           }
         </div>
 
-        <!-- Controls row -->
-        <div class="player-row">
-          <!-- Play / Pause -->
-          <button class="play-btn" [class.play-btn--playing]="isPlaying()" (click)="togglePlay()">
-            @if (isPlaying()) {
-              <svg viewBox="0 0 24 24" fill="currentColor" width="22" height="22">
-                <rect x="6" y="4" width="4" height="16" rx="1"/>
-                <rect x="14" y="4" width="4" height="16" rx="1"/>
-              </svg>
-            } @else {
-              <svg viewBox="0 0 24 24" fill="currentColor" width="22" height="22">
-                <polygon points="5 3 19 12 5 21"/>
-              </svg>
-            }
-          </button>
-
-          <!-- Progress track -->
-          <div class="progress-track" (click)="seek($event)">
-            <div class="progress-fill" [style.width.%]="audioProgress()"></div>
-            <div class="progress-thumb" [style.left.%]="audioProgress()"></div>
-          </div>
-
-          <!-- Time -->
-          <div class="time-display">
-            <span>{{ currentTimeStr() }}</span>
-            <span class="time-sep">/</span>
-            <span>{{ durationStr() }}</span>
-          </div>
-        </div>
-
-        <!-- Hidden native audio -->
-        <audio
-          #audioEl
-          [src]="p.audioUrl"
-          (play)="onPlay()"
-          (pause)="onPause()"
-          (timeupdate)="onTimeUpdate()"
-          (ended)="onAudioEnded()"
-          (loadedmetadata)="onLoadedMetadata()"
-        ></audio>
-      </div>
-
-      <!-- ── Viseme Timeline ───────────────────────────────────────────── -->
-      <div class="timeline-card">
-        <div class="tl-header">
-          <span class="tl-title">Viseme Timeline</span>
-          <span class="tl-frames">{{ p.visemeTimeline.length }} frames</span>
-        </div>
-        <div class="tl-track">
-          @for (frame of p.visemeTimeline; track frame.start) {
-            <div
-              class="tl-seg"
-              [attr.data-mouth]="frame.mouth"
-              [style.flex]="frame.end - frame.start"
-              [class.tl-seg--active]="currentVisemeKey() === frame.mouth && isPlaying()"
-              [title]="frame.mouth + ' · ' + frame.start + '–' + frame.end + 's'"
+        <!-- Word chip -->
+        @if (currentMeta(); as meta) {
+          <div class="word-chip">
+            <span class="chip-arabic" lang="ar" dir="rtl">{{ meta.example }}</span>
+            <span class="chip-sep">—</span>
+            <span class="chip-bn">{{ meta.exampleMeaning }}</span>
+            <button
+              class="chip-speak"
+              [class.chip-speak--on]="playingWord() === meta.example"
+              (click)="speakText(meta.example)"
+              title="Hear word"
             >
-              <span class="tl-seg-label">{{ frame.mouth }}</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+              </svg>
+            </button>
+          </div>
+        }
+
+        <!-- Letter identity -->
+        <div class="identity-card">
+          <div class="id-glyph">
+            <span lang="ar" dir="rtl">{{ currentMeta()?.arabicName ?? p.letterName }}</span>
+          </div>
+          @if (currentMeta(); as meta) {
+            <div class="id-names">
+              <span class="id-bn">{{ meta.nameBn }}</span>
+              <span class="id-roman">{{ meta.nameRoman }}</span>
             </div>
           }
         </div>
-        <!-- Legend -->
-        <div class="tl-legend">
-          @for (key of ['idle','open','wide_aa','round','bite']; track key) {
-            <span class="legend-item" [attr.data-key]="key">
-              <span class="legend-dot"></span>{{ key }}
-            </span>
-          }
-        </div>
-      </div>
 
-      <!-- ── Navigation ────────────────────────────────────────────────── -->
-      <div class="nav-controls">
-        <button
-          class="nav-btn"
-          [disabled]="!prevId()"
-          (click)="navigate(prevId())"
-        >
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-            <polyline points="15 18 9 12 15 6"/>
-          </svg>
-          Previous
-        </button>
+        <!-- Prev / next navigation -->
+        <div class="nav-controls">
+          <button class="nav-btn" [disabled]="!prevId()" (click)="navigate(prevId())">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="15" height="15">
+              <polyline points="15 18 9 12 15 6"/>
+            </svg>
+            Previous
+          </button>
 
-        <div class="nav-pip-row">
-          @for (l of letters(); track l.id) {
-            <span
-              class="nav-pip"
-              [class.nav-pip--active]="l.id === letter()?.id"
-              (click)="navigate(l.id)"
-              [title]="l.letterName"
-            ></span>
-          }
+          <div class="pip-row">
+            @for (l of letters(); track l.id) {
+              <span
+                class="pip"
+                [class.pip--active]="l.id === p.id"
+                [class.pip--done]="isMastered(l.id)"
+                (click)="navigate(l.id)"
+                [title]="l.letterName"
+              ></span>
+            }
+          </div>
+
+          <button class="nav-btn nav-btn--fwd" [disabled]="!nextId()" (click)="navigate(nextId())">
+            Next
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="15" height="15">
+              <polyline points="9 18 15 12 9 6"/>
+            </svg>
+          </button>
         </div>
 
-        <button
-          class="nav-btn nav-btn--next"
-          [disabled]="!nextId()"
-          (click)="navigate(nextId())"
-        >
-          Next
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-            <polyline points="9 18 15 12 9 6"/>
-          </svg>
-        </button>
-      </div>
+      </div><!-- /col-middle -->
 
-    }<!-- end @if player -->
+      <!-- ════════════════════════════════════════════════════════════════════
+           RIGHT COLUMN — Interactive Learning
+      ════════════════════════════════════════════════════════════════════════ -->
+      <div class="col-right">
 
-  </main>
+        <div class="right-hdr">
+          <h2 class="right-title">Interactive Learning with Azure AI</h2>
+        </div>
+
+        <!-- ── Feature 1: AI Pronunciation ─────────────────────────────── -->
+        <div class="feat-card" [class.feat-card--open]="activePanel() === 'pronounce'">
+          <button class="feat-trigger" (click)="switchPanel('pronounce')">
+            <span class="feat-num">1</span>
+            <div class="feat-text">
+              <span class="feat-title">Pronunciation Practice</span>
+              <span class="feat-desc">Speak the letter and let AI evaluate your pronunciation</span>
+            </div>
+            <div class="feat-icons">
+              <span class="fi">👄</span>
+              <span class="fi">🎙️</span>
+            </div>
+          </button>
+
+          @if (activePanel() === 'pronounce') {
+            <div class="feat-body">
+
+              <!-- Reference label -->
+              <div class="ref-label">
+                Say: <span class="ref-word" lang="ar" dir="rtl">{{ referenceText() }}</span>
+              </div>
+
+              <!-- Mic recorder -->
+              <div class="record-zone">
+                <div class="ring ring--1" [class.ring--on]="recordState() === 'recording'"></div>
+                <div class="ring ring--2" [class.ring--on]="recordState() === 'recording'"></div>
+                <button
+                  class="mic-btn"
+                  [class.mic-btn--rec]="recordState() === 'recording'"
+                  [class.mic-btn--busy]="isBusy()"
+                  [class.mic-btn--done]="recordState() === 'done'"
+                  [disabled]="isBusy() || recordState() === 'done'"
+                  (click)="toggleRecording()"
+                  [attr.aria-label]="recordState() === 'recording' ? 'Stop' : 'Record'"
+                >
+                  @switch (recordState()) {
+                    @case ('recording') {
+                      <svg viewBox="0 0 24 24" fill="currentColor" width="24" height="24">
+                        <rect x="6" y="6" width="12" height="12" rx="2.5"/>
+                      </svg>
+                    }
+                    @case ('connecting') {
+                      <svg class="spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="24" height="24">
+                        <path d="M12 2v3M12 19v3M4.22 4.22l2.12 2.12M17.66 17.66l2.12 2.12M2 12h3M19 12h3M4.22 19.78l2.12-2.12M17.66 6.34l2.12-2.12"/>
+                      </svg>
+                    }
+                    @case ('processing') {
+                      <svg class="spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="24" height="24">
+                        <path d="M12 2v3M12 19v3M4.22 4.22l2.12 2.12M17.66 17.66l2.12 2.12M2 12h3M19 12h3M4.22 19.78l2.12-2.12M17.66 6.34l2.12-2.12"/>
+                      </svg>
+                    }
+                    @default {
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="24" height="24">
+                        <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
+                        <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+                        <line x1="12" y1="19" x2="12" y2="23"/>
+                        <line x1="8" y1="23" x2="16" y2="23"/>
+                      </svg>
+                    }
+                  }
+                </button>
+              </div>
+
+              <p class="record-hint">
+                @switch (recordState()) {
+                  @case ('idle')       { Tap to pronounce }
+                  @case ('connecting') { Connecting… }
+                  @case ('recording')  { Tap to stop }
+                  @case ('processing') { Analyzing… }
+                  @case ('done')       { Analysis complete }
+                  @case ('error')      { {{ errorMsg() }} }
+                }
+              </p>
+
+              @if (recordState() === 'error') {
+                <button class="retry-link" (click)="resetAttempt()">Try again</button>
+              }
+
+              <!-- Assessment result -->
+              @if (result(); as r) {
+                <div class="result-box" [class.result-box--ok]="r.isAccepted" [class.result-box--fail]="!r.isAccepted">
+
+                  <div class="verdict">
+                    @if (r.isAccepted) {
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="16" height="16"><polyline points="20 6 9 17 4 12"/></svg>
+                      Excellent! Correct pronunciation
+                    } @else {
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="16" height="16"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                      Keep practicing
+                    }
+                  </div>
+
+                  <div class="scores">
+                    <div class="score-row">
+                      <span class="sl">Accuracy</span>
+                      <div class="sb-wrap">
+                        <div class="sb" [style.width.%]="r.accuracyScore"
+                          [class.sb--hi]="r.accuracyScore>=80"
+                          [class.sb--mid]="r.accuracyScore>=60&&r.accuracyScore<80"
+                          [class.sb--lo]="r.accuracyScore<60">
+                        </div>
+                      </div>
+                      <span class="sn">{{ r.accuracyScore | number:'1.0-0' }}</span>
+                    </div>
+                    <div class="score-row">
+                      <span class="sl">Fluency</span>
+                      <div class="sb-wrap">
+                        <div class="sb" [style.width.%]="r.fluencyScore"
+                          [class.sb--hi]="r.fluencyScore>=80"
+                          [class.sb--mid]="r.fluencyScore>=60&&r.fluencyScore<80"
+                          [class.sb--lo]="r.fluencyScore<60">
+                        </div>
+                      </div>
+                      <span class="sn">{{ r.fluencyScore | number:'1.0-0' }}</span>
+                    </div>
+                    <div class="score-row">
+                      <span class="sl">Completeness</span>
+                      <div class="sb-wrap">
+                        <div class="sb" [style.width.%]="r.completenessScore"
+                          [class.sb--hi]="r.completenessScore>=80"
+                          [class.sb--mid]="r.completenessScore>=60&&r.completenessScore<80"
+                          [class.sb--lo]="r.completenessScore<60">
+                        </div>
+                      </div>
+                      <span class="sn">{{ r.completenessScore | number:'1.0-0' }}</span>
+                    </div>
+                  </div>
+
+                  @if (r.recognizedText) {
+                    <div class="recognized">
+                      <span class="rec-lbl">You said:</span>
+                      <span class="rec-txt" lang="ar" dir="rtl">{{ r.recognizedText }}</span>
+                    </div>
+                  }
+
+                  @if (r.words.length > 0) {
+                    <div class="phonemes">
+                      <span class="phonemes-label">Phoneme breakdown</span>
+                      <div class="phonemes-chips">
+                        @for (word of r.words; track word.word) {
+                          @for (ph of word.phonemes; track ph.phoneme) {
+                            <span class="ph"
+                              [class.ph--hi]="ph.accuracyScore>=80"
+                              [class.ph--mid]="ph.accuracyScore>=60&&ph.accuracyScore<80"
+                              [class.ph--lo]="ph.accuracyScore<60">
+                              {{ ph.phoneme }}<small>{{ ph.accuracyScore | number:'1.0-0' }}</small>
+                            </span>
+                          }
+                        }
+                      </div>
+                    </div>
+                  }
+
+                  <div class="result-actions">
+                    <button class="ra-btn ra-btn--retry" (click)="resetAttempt()">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="13" height="13">
+                        <polyline points="1 4 1 10 7 10"/>
+                        <path d="M3.51 15a9 9 0 1 0 .49-4.5"/>
+                      </svg>
+                      Try Again
+                    </button>
+                    <button class="ra-btn ra-btn--hear" (click)="speakText(referenceText())">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="13" height="13">
+                        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                        <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+                      </svg>
+                      Hear Correct
+                    </button>
+                    @if (nextId()) {
+                      <button class="ra-btn ra-btn--next" (click)="navigate(nextId())">
+                        Next Letter
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="13" height="13">
+                          <polyline points="9 18 15 12 9 6"/>
+                        </svg>
+                      </button>
+                    }
+                  </div>
+
+                </div>
+              }
+            </div>
+          }
+        </div>
+
+        <!-- ── Feature 2: Trace & Draw ──────────────────────────────────── -->
+        <div class="feat-card" [class.feat-card--open]="activePanel() === 'trace'">
+          <button class="feat-trigger" (click)="switchPanel('trace')">
+            <span class="feat-num">2</span>
+            <div class="feat-text">
+              <span class="feat-title">Writing Practice (Trace &amp; Draw)</span>
+              <span class="feat-desc">Trace the letter with your finger — AI will verify</span>
+            </div>
+            <div class="feat-trace-preview">
+              <span class="trace-ghost" lang="ar">{{ p.arabicChar }}</span>
+              <span class="fi" style="font-size:1.1rem">✏️</span>
+            </div>
+          </button>
+
+          @if (activePanel() === 'trace') {
+            <div class="feat-body">
+              <canvas
+                #traceCanvas
+                class="trace-canvas"
+                (mousedown)="onCanvasMouseDown($event)"
+                (mouseup)="onCanvasMouseUp()"
+                (mousemove)="onCanvasMouseMove($event)"
+                (touchstart)="onCanvasTouchStart($event)"
+                (touchend)="onCanvasTouchEnd()"
+                (touchmove)="onCanvasTouchMove($event)"
+              ></canvas>
+              <button class="clear-btn" (click)="clearCanvas()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="13" height="13">
+                  <polyline points="1 4 1 10 7 10"/>
+                  <path d="M3.51 15a9 9 0 1 0 .49-4.5"/>
+                </svg>
+                Clear
+              </button>
+            </div>
+          }
+        </div>
+
+        <!-- ── Feature 3: Camera recognition ──────────────────────────── -->
+        <div class="feat-card" [class.feat-card--open]="activePanel() === 'camera'">
+          <button class="feat-trigger" (click)="switchPanel('camera')">
+            <span class="feat-num">3</span>
+            <div class="feat-text">
+              <span class="feat-title">Letter Recognition</span>
+              <span class="feat-desc">Use your camera to identify objects and letters</span>
+            </div>
+            <span class="fi" style="font-size:1.5rem">📷</span>
+          </button>
+
+          @if (activePanel() === 'camera') {
+            <div class="feat-body">
+              <p class="coming-soon">Coming soon…</p>
+            </div>
+          }
+        </div>
+
+        <!-- ── Mastered letters grid ────────────────────────────────────── -->
+        <div class="mastered-section">
+          <div class="mastered-grid">
+            @for (l of letters(); track l.id) {
+              <button
+                class="m-tile"
+                [class.m-tile--done]="isMastered(l.id)"
+                [class.m-tile--active]="l.id === p.id"
+                (click)="navigate(l.id)"
+                [title]="l.letterName"
+              >
+                @if (isMastered(l.id)) {
+                  <svg class="m-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" width="10" height="10">
+                    <polyline points="20 6 9 17 4 12"/>
+                  </svg>
+                }
+                <span lang="ar">{{ l.arabicChar }}</span>
+              </button>
+            }
+          </div>
+          <div class="mastered-book" title="Learned letters">📖</div>
+        </div>
+
+      </div><!-- /col-right -->
+
+    </div><!-- /main-grid -->
+  }
+
 </div>

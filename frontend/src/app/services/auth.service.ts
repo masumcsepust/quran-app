@@ -3,11 +3,14 @@ import { inject, Injectable, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { Observable, tap } from 'rxjs';
 
+export type UserRole = 'Student' | 'Imam' | 'Admin';
+
 export interface AuthResponse {
   token: string;
   userId: number;
   username: string;
   email: string;
+  role: UserRole;
 }
 
 export interface RegisterRequest {
@@ -24,6 +27,7 @@ export interface LoginRequest {
 export interface CurrentUser {
   username: string;
   email: string;
+  role: UserRole;
 }
 
 const TOKEN_KEY = 'quranapp_token';
@@ -70,7 +74,7 @@ export class AuthService {
     if (!token) return null;
     try {
       const payload = JSON.parse(atob(token.split('.')[1]));
-      return { username: payload.username ?? 'User', email: payload.email ?? '' };
+      return { username: payload.username ?? 'User', email: payload.email ?? '', role: (payload.role ?? 'Student') as UserRole };
     } catch {
       return null;
     }

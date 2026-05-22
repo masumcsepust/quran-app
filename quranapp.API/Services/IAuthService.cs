@@ -7,4 +7,4 @@ public interface IAuthService
     Task<AuthResult> LoginAsync(string email, string password, CancellationToken cancellationToken);
 }
 
-public sealed record AuthResult(bool Success, string? Token = null, int? UserId = null, string? Username = null, string? Email = null, string? Error = null);
+public sealed record AuthResult(bool Success, string? Token = null, int? UserId = null, string? Username = null, string? Email = null, string? Role = null, string? Error = null);

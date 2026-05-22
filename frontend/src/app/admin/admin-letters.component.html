@@ -1,0 +1,95 @@
+<div class="admin-letters">
+  <div class="page-header">
+    <h2>Arabic Letters</h2>
+    <button class="btn-primary" (click)="openCreate()">+ Add Letter</button>
+  </div>
+
+  <div class="alert error"   *ngIf="error()">{{ error() }}</div>
+  <div class="alert success" *ngIf="success()">{{ success() }}</div>
+
+  <!-- Create form -->
+  <div class="form-card" *ngIf="showCreateForm()">
+    <h3>New Letter</h3>
+    <ng-container *ngTemplateOutlet="letterForm; context: { submitFn: submitCreate.bind(this) }"></ng-container>
+  </div>
+
+  <!-- Letters table -->
+  <table>
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Arabic</th>
+        <th>Name</th>
+        <th>Audio URL</th>
+        <th>Visemes</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <ng-container *ngFor="let letter of letters()">
+        <!-- Edit row inline -->
+        <tr *ngIf="editingId() === letter.id; else readRow" class="editing-row">
+          <td colspan="6">
+            <div class="form-card inline-edit">
+              <h3>Edit — {{ letter.letterName }}</h3>
+              <ng-container *ngTemplateOutlet="letterForm; context: { submitFn: submitEdit.bind(this, letter.id) }"></ng-container>
+            </div>
+          </td>
+        </tr>
+
+        <ng-template #readRow>
+          <tr>
+            <td>{{ letter.id }}</td>
+            <td class="arabic-char">{{ letter.arabicChar }}</td>
+            <td>{{ letter.letterName }}</td>
+            <td class="url-cell" [title]="letter.audioUrl">{{ letter.audioUrl }}</td>
+            <td>
+              <span class="viseme-count">
+                {{ countVisemes(letter.visemeTimelineJson) }} frames
+              </span>
+            </td>
+            <td class="actions">
+              <button class="btn-edit"   (click)="openEdit(letter)">Edit</button>
+              <button class="btn-delete" (click)="delete(letter.id, letter.letterName)">Delete</button>
+            </td>
+          </tr>
+        </ng-template>
+      </ng-container>
+
+      <tr *ngIf="letters().length === 0">
+        <td colspan="6" class="empty">No letters found.</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- Reusable form template -->
+<ng-template #letterForm let-submitFn="submitFn">
+  <div class="form-grid">
+    <label>
+      Letter Name
+      <input [(ngModel)]="form.letterName" placeholder="e.g. Alif" />
+    </label>
+
+    <label>
+      Arabic Character
+      <input [(ngModel)]="form.arabicChar" placeholder="ا" class="arabic-input" />
+    </label>
+
+    <label class="full-width">
+      Audio URL
+      <input [(ngModel)]="form.audioUrl" placeholder="/assets/audio/alif.mp3" />
+    </label>
+
+    <label class="full-width">
+      Viseme Timeline (JSON)
+      <textarea [(ngModel)]="form.visemeTimelineJson" rows="6" spellcheck="false"></textarea>
+      <span class="field-error" *ngIf="jsonError()">{{ jsonError() }}</span>
+    </label>
+  </div>
+
+  <div class="form-actions">
+    <button class="btn-primary" (click)="submitFn()">Save</button>
+    <button class="btn-cancel"  (click)="cancelForm()">Cancel</button>
+  </div>
+</ng-template>

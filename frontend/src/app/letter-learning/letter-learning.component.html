@@ -1,0 +1,441 @@
+<div class="card">
+
+  <!-- ── Stats bar ──────────────────────────────────────────────────────── -->
+  <div class="stats-bar">
+    <div class="stat-chip">
+      <div class="stat-chip__icon stat-chip__icon--flame">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.48 2 3 7.34 3 11c0 4.42 3.58 8 9 9 5.42-1 9-4.58 9-9 0-4.03-4-9-9-9zm0 15c-2.21 0-4-1.57-4-4 0-2.28 1.87-4.5 4-6 2.13 1.5 4 3.72 4 6 0 2.43-1.79 4-4 4z"/></svg>
+      </div>
+      <div>
+        <p class="stat-chip__label">স্ট্রিক</p>
+        <p class="stat-chip__value">{{ streak() }} দিন</p>
+      </div>
+    </div>
+    <div class="stat-chip">
+      <div class="stat-chip__icon stat-chip__icon--star">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+      </div>
+      <div>
+        <p class="stat-chip__label">স্কোর</p>
+        <p class="stat-chip__value">{{ xpScore() }}</p>
+      </div>
+    </div>
+    <div class="stat-chip">
+      <div class="stat-chip__icon stat-chip__icon--trophy">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4H2v5c0 2.76 2.24 5 5 5h.5A6.99 6.99 0 0 0 12 17.9V20h-2v2h8v-2h-2v-2.1A6.99 6.99 0 0 0 19.5 14H20c2.76 0 5-2.24 5-5V4h-5l-2-2H9L7 4zm0 2h1.5L10 4h4l1.5 2H17v9c0 2.76-2.24 5-5 5s-5-2.24-5-5V6zm-2 0h2v7h-.5C4.57 13 3 11.43 3 9.5V6zm16 0v7H20.5C19.43 13 18 11.43 18 9.5V6h2z"/></svg>
+      </div>
+      <div>
+        <p class="stat-chip__label">লেভেল</p>
+        <p class="stat-chip__value">{{ level() }}</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Tab navigation ─────────────────────────────────────────────────── -->
+  <div class="tab-nav" role="tablist">
+    <button role="tab" [class.tab-nav__btn--active]="activeTab() === 'lesson'" (click)="setTab('lesson')" [attr.aria-selected]="activeTab() === 'lesson'">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+      পাঠ
+    </button>
+    <button role="tab" [class.tab-nav__btn--active]="activeTab() === 'forms'" (click)="setTab('forms')" [attr.aria-selected]="activeTab() === 'forms'">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      রূপ
+    </button>
+    <button role="tab" [class.tab-nav__btn--active]="activeTab() === 'practice'" (click)="setTab('practice')" [attr.aria-selected]="activeTab() === 'practice'">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+      বলুন
+    </button>
+    <button role="tab" [class.tab-nav__btn--active]="activeTab() === 'write'" (click)="setTab('write')" [attr.aria-selected]="activeTab() === 'write'">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+      লিখুন
+    </button>
+  </div>
+
+  <!-- ════════════════════════════════════════════════════════════════════ -->
+  <!-- LESSON TAB                                                          -->
+  <!-- ════════════════════════════════════════════════════════════════════ -->
+  @if (activeTab() === 'lesson') {
+    <div class="panel">
+
+      <div class="lesson-header">
+        <div>
+          <p class="lesson-meta">আজকের পাঠ</p>
+          <p class="lesson-title">বর্ণ "{{ activeLetter().nameBn }}" ({{ activeLetter().letter }})</p>
+        </div>
+        <button
+          class="listen-pill"
+          [class.listen-pill--playing]="playingWord() === activeLetter().name"
+          (click)="speakLetter(activeLetter().name)"
+          title="হরফের নাম শুনুন"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+          </svg>
+          শুনুন
+        </button>
+      </div>
+
+      <!-- Big letter display -->
+      <div class="big-letter-card">
+        <div class="big-letter-arabic" lang="ar" dir="rtl">{{ activeLetter().letter }}</div>
+        <div class="big-letter-name">
+          <span class="big-letter-name__arabic" lang="ar" dir="rtl">{{ activeLetter().name }}</span>
+          <span class="big-letter-name__sep">·</span>
+          <span class="big-letter-name__bn">{{ activeLetter().nameBn }}</span>
+          <span class="big-letter-name__roman">({{ activeLetter().nameRoman }})</span>
+        </div>
+      </div>
+
+      <!-- Example word -->
+      <div class="example-card">
+        <div class="example-card__label">উদাহরণ</div>
+        <div class="example-card__body">
+          <span class="example-card__word" lang="ar" dir="rtl">{{ activeLetter().example }}</span>
+          <div class="example-card__info">
+            <p class="example-card__meaning">{{ activeLetter().exampleMeaning }}</p>
+            <button
+              class="example-card__listen"
+              [class.example-card__listen--playing]="playingWord() === activeLetter().example"
+              (click)="speakLetter(activeLetter().example)"
+              aria-label="উদাহরণ শুনুন"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Progress -->
+      <div class="progress-card">
+        <div class="progress-card__header">
+          <div class="progress-card__title">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" style="width:14px;height:14px;flex-shrink:0"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            আজকের অগ্রগতি
+          </div>
+          <span class="progress-card__pct">{{ masteredCount() }}/{{ letters.length }}</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" [style.width.%]="(masteredCount() / letters.length) * 100"></div>
+        </div>
+        <p class="progress-card__hint">আর {{ letters.length - masteredCount() }}টি বর্ণ শিখলে লক্ষ্য পূরণ হবে</p>
+      </div>
+
+    </div>
+  }
+
+  <!-- ════════════════════════════════════════════════════════════════════ -->
+  <!-- FORMS TAB                                                           -->
+  <!-- ════════════════════════════════════════════════════════════════════ -->
+  @if (activeTab() === 'forms') {
+    <div class="panel">
+
+      <div class="forms-hero">
+        <span class="forms-hero__letter" lang="ar" dir="rtl">{{ activeLetter().letter }}</span>
+        <div>
+          <p class="forms-hero__name">{{ activeLetter().nameBn }}</p>
+          <p class="forms-hero__hint">শব্দে অবস্থান অনুযায়ী আকৃতি বদলায়</p>
+        </div>
+      </div>
+
+      <div class="forms-grid">
+        <div class="form-card form-card--isolated">
+          <span class="form-card__badge">পৃথক</span>
+          <span class="form-card__glyph" lang="ar" dir="rtl">{{ letterForms().isolated }}</span>
+          <span class="form-card__label">Isolated</span>
+        </div>
+        <div class="form-card form-card--initial">
+          <span class="form-card__badge">শুরুতে</span>
+          <span class="form-card__glyph" lang="ar" dir="rtl">{{ letterForms().initial }}</span>
+          <span class="form-card__label">Initial</span>
+        </div>
+        <div class="form-card form-card--medial">
+          <span class="form-card__badge">মাঝখানে</span>
+          <span class="form-card__glyph" lang="ar" dir="rtl">{{ letterForms().medial }}</span>
+          <span class="form-card__label">Medial</span>
+        </div>
+        <div class="form-card form-card--final">
+          <span class="form-card__badge">শেষে</span>
+          <span class="form-card__glyph" lang="ar" dir="rtl">{{ letterForms().final }}</span>
+          <span class="form-card__label">Final</span>
+        </div>
+      </div>
+
+      <div class="forms-example">
+        <p class="forms-example__title">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" style="width:14px;height:14px;flex-shrink:0"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+          শব্দে ব্যবহার
+        </p>
+        <div class="forms-example__row">
+          <span class="forms-example__word" lang="ar" dir="rtl">{{ activeLetter().example }}</span>
+          <div>
+            <p class="forms-example__meaning">{{ activeLetter().exampleMeaning }}</p>
+          </div>
+          <button
+            class="forms-example__listen"
+            [class.forms-example__listen--playing]="playingWord() === activeLetter().example"
+            (click)="speakLetter(activeLetter().example)"
+            aria-label="শব্দ শুনুন"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+    </div>
+  }
+
+  <!-- ════════════════════════════════════════════════════════════════════ -->
+  <!-- PRACTICE (PRONOUNCE) TAB                                            -->
+  <!-- ════════════════════════════════════════════════════════════════════ -->
+  @if (activeTab() === 'practice') {
+    <div class="panel panel--practice">
+
+      @if (result(); as r) {
+
+        <!-- Assessment result -->
+        <div class="result-card" [class.result-card--ok]="r.isAccepted" [class.result-card--fail]="!r.isAccepted">
+          <div class="result-verdict">
+            @if (r.isAccepted) {
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+              চমৎকার! সঠিক উচ্চারণ
+            } @else {
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+              আবার চেষ্টা করুন
+            }
+          </div>
+
+          <div class="result-scores">
+            <div class="score-row">
+              <span class="score-row__label">নির্ভুলতা</span>
+              <div class="score-row__track">
+                <div class="score-row__fill"
+                     [style.width.%]="r.accuracyScore"
+                     [class.score-row__fill--high]="r.accuracyScore >= 80"
+                     [class.score-row__fill--mid]="r.accuracyScore >= 60 && r.accuracyScore < 80"
+                     [class.score-row__fill--low]="r.accuracyScore < 60"></div>
+              </div>
+              <span class="score-row__num">{{ r.accuracyScore | number:'1.0-0' }}</span>
+            </div>
+            <div class="score-row">
+              <span class="score-row__label">স্বাচ্ছন্দ্য</span>
+              <div class="score-row__track">
+                <div class="score-row__fill"
+                     [style.width.%]="r.fluencyScore"
+                     [class.score-row__fill--high]="r.fluencyScore >= 80"
+                     [class.score-row__fill--mid]="r.fluencyScore >= 60 && r.fluencyScore < 80"
+                     [class.score-row__fill--low]="r.fluencyScore < 60"></div>
+              </div>
+              <span class="score-row__num">{{ r.fluencyScore | number:'1.0-0' }}</span>
+            </div>
+            <div class="score-row">
+              <span class="score-row__label">সম্পূর্ণতা</span>
+              <div class="score-row__track">
+                <div class="score-row__fill"
+                     [style.width.%]="r.completenessScore"
+                     [class.score-row__fill--high]="r.completenessScore >= 80"
+                     [class.score-row__fill--mid]="r.completenessScore >= 60 && r.completenessScore < 80"
+                     [class.score-row__fill--low]="r.completenessScore < 60"></div>
+              </div>
+              <span class="score-row__num">{{ r.completenessScore | number:'1.0-0' }}</span>
+            </div>
+          </div>
+
+          @if (r.recognizedText) {
+            <div class="result-recognized">
+              <span class="result-recognized__label">আপনি বললেন:</span>
+              <span class="result-recognized__text" lang="ar" dir="rtl">{{ r.recognizedText }}</span>
+            </div>
+          }
+
+          @if (r.words.length > 0) {
+            <div class="phoneme-section">
+              <p class="phoneme-section__title">ধ্বনি বিশ্লেষণ</p>
+              <div class="phoneme-chips">
+                @for (word of r.words; track word.word) {
+                  @for (ph of word.phonemes; track ph.phoneme) {
+                    <div class="ph-chip"
+                         [class.ph-chip--high]="ph.accuracyScore >= 80"
+                         [class.ph-chip--mid]="ph.accuracyScore >= 60 && ph.accuracyScore < 80"
+                         [class.ph-chip--low]="ph.accuracyScore < 60">
+                      <span class="ph-chip__phoneme">{{ ph.phoneme }}</span>
+                      <span class="ph-chip__score">{{ ph.accuracyScore | number:'1.0-0' }}</span>
+                    </div>
+                  }
+                }
+              </div>
+            </div>
+          }
+
+          <div class="result-actions">
+            <button class="result-btn result-btn--retry" (click)="resetAttempt()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-4.5"/></svg>
+              আবার পড়ুন
+            </button>
+            <button class="result-btn result-btn--hear" (click)="speakLetter(activeLetter().name)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+              সঠিক উচ্চারণ
+            </button>
+            @if (activeIndex() < letters.length - 1) {
+              <button class="result-btn result-btn--next" (click)="nextLetter()">
+                পরের হরফ
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+              </button>
+            }
+          </div>
+        </div>
+
+      } @else {
+
+        <!-- Recording interface -->
+        <div class="practice-prompt">
+
+          <div class="practice-letter-showcase">
+            <div class="practice-letter-big" lang="ar" dir="rtl">{{ activeLetter().letter }}</div>
+            <p class="practice-letter-name">{{ activeLetter().nameBn }} — {{ activeLetter().nameRoman }}</p>
+            <button
+              class="practice-listen-btn"
+              [class.practice-listen-btn--playing]="playingWord() === activeLetter().name"
+              (click)="speakLetter(activeLetter().name)"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+                <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+              </svg>
+              সঠিক উচ্চারণ শুনুন
+            </button>
+          </div>
+
+          <!-- Waveform -->
+          <div class="waveform" [class.waveform--active]="recordState() === 'recording'" aria-hidden="true">
+            @for (bar of waveformBars; track bar) { <div class="wave-bar"></div> }
+          </div>
+
+          <!-- Mic button + rings -->
+          <div class="mic-wrap">
+            <div class="ring ring--1" [class.ring--active]="recordState() === 'recording'"></div>
+            <div class="ring ring--2" [class.ring--active]="recordState() === 'recording'"></div>
+
+            <button
+              class="mic-btn"
+              [class.mic-btn--recording]="recordState() === 'recording'"
+              [class.mic-btn--busy]="isBusy()"
+              [class.mic-btn--done]="recordState() === 'done'"
+              [disabled]="isBusy() || recordState() === 'done'"
+              (click)="toggleRecording()"
+              [attr.aria-label]="recordState() === 'recording' ? 'থামুন' : 'উচ্চারণ করুন'"
+            >
+              @switch (recordState()) {
+                @case ('recording') {
+                  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2.5"/></svg>
+                }
+                @case ('connecting') {
+                  <svg class="spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M12 2v3M12 19v3M4.22 4.22l2.12 2.12M17.66 17.66l2.12 2.12M2 12h3M19 12h3M4.22 19.78l2.12-2.12M17.66 6.34l2.12-2.12"/></svg>
+                }
+                @case ('processing') {
+                  <svg class="spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M12 2v3M12 19v3M4.22 4.22l2.12 2.12M17.66 17.66l2.12 2.12M2 12h3M19 12h3M4.22 19.78l2.12-2.12M17.66 6.34l2.12-2.12"/></svg>
+                }
+                @default {
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+                }
+              }
+            </button>
+          </div>
+
+          <p class="practice-hint">
+            @switch (recordState()) {
+              @case ('idle')       { মাইক বোতামে ট্যাপ করে উচ্চারণ করুন }
+              @case ('connecting') { সংযুক্ত হচ্ছে… }
+              @case ('recording')  { থামাতে পুনরায় ট্যাপ করুন }
+              @case ('processing') { বিশ্লেষণ করা হচ্ছে… }
+              @case ('done')       { বিশ্লেষণ সম্পন্ন }
+              @case ('error')      { {{ errorMsg() }} }
+            }
+          </p>
+
+          @if (recordState() === 'error') {
+            <button class="retry-link" (click)="resetAttempt()">আবার চেষ্টা করুন</button>
+          }
+        </div>
+
+      }
+    </div>
+  }
+
+  <!-- ════════════════════════════════════════════════════════════════════ -->
+  <!-- WRITE TAB                                                           -->
+  <!-- ════════════════════════════════════════════════════════════════════ -->
+  @if (activeTab() === 'write') {
+    <div class="panel panel--write">
+      <div class="write-header">
+        <span class="write-header__title">বর্ণ অনুশীলন</span>
+        <span class="write-header__step">১ ধাপ</span>
+      </div>
+      <div class="write-canvas-wrap">
+        <span class="write-canvas-ghost" lang="ar" dir="rtl">{{ activeLetter().letter }}</span>
+        <div class="write-canvas-hint">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true" style="width:28px;height:28px;opacity:.4"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+          <p>এখানে ট্রেস করুন</p>
+          <p style="font-size:11px;opacity:.6">শীঘ্রই আসছে</p>
+        </div>
+      </div>
+      <div class="write-actions">
+        <button class="write-btn write-btn--reset">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-4.5"/></svg>
+          পুনরায়
+        </button>
+        <button class="write-btn write-btn--check" (click)="setTab('practice')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+          যাচাই
+        </button>
+      </div>
+    </div>
+  }
+
+  <!-- ── Letter rail ────────────────────────────────────────────────────── -->
+  <div class="rail-section">
+    <p class="rail-section__label">বর্ণমালা</p>
+    <div class="letter-rail" role="list">
+      @for (letter of letters; track letter.letter; let i = $index) {
+        <button
+          #railBtn
+          class="rail-btn"
+          [class.rail-btn--active]="i === activeIndex()"
+          [class.rail-btn--mastered]="progress()[i] === 'mastered'"
+          [class.rail-btn--needs-work]="progress()[i] === 'needs-work'"
+          (click)="selectLetter(i)"
+          role="listitem"
+          [attr.aria-label]="letter.nameBn"
+        >
+          <span class="rail-btn__letter" lang="ar">{{ letter.letter }}</span>
+          <span class="rail-btn__name">{{ letter.nameBn }}</span>
+          @if (progress()[i] === 'mastered') {
+            <span class="rail-btn__dot rail-btn__dot--ok" aria-hidden="true"></span>
+          } @else if (progress()[i] === 'needs-work') {
+            <span class="rail-btn__dot rail-btn__dot--bad" aria-hidden="true"></span>
+          }
+        </button>
+      }
+    </div>
+  </div>
+
+  <!-- ── Bottom nav ─────────────────────────────────────────────────────── -->
+  <div class="bottom-nav">
+    <button class="bottom-nav__prev" (click)="prevLetter()" [disabled]="activeIndex() === 0" aria-label="আগের হরফ">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+    </button>
+    <button class="bottom-nav__next" (click)="nextLetter()" [disabled]="activeIndex() === letters.length - 1">
+      পরবর্তী বর্ণ
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+    </button>
+  </div>
+
+</div>

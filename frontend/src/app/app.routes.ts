@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router';
 import { authGuard } from './guards/auth.guard';
 import { guestGuard } from './guards/guest.guard';
+import { roleGuard } from './guards/role.guard';
 
 export const routes: Routes = [
   { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
@@ -63,5 +64,35 @@ export const routes: Routes = [
     path: 'live-verification',
     loadComponent: () => import('./live-verification/live-verification.component').then(m => m.LiveVerificationComponent),
     canActivate: [authGuard]
-  }
+  },
+  {
+    path: 'letters',
+    loadComponent: () => import('./letter-learning/letter-learning.component').then(m => m.LetterLearningComponent),
+    canActivate: [authGuard]
+  },
+  {
+    path: 'admin/users',
+    loadComponent: () => import('./admin/admin-users.component').then(m => m.AdminUsersComponent),
+    canActivate: [authGuard, roleGuard('Admin')]
+  },
+  {
+    path: 'admin/letters',
+    loadComponent: () => import('./admin/admin-letters.component').then(m => m.AdminLettersComponent),
+    canActivate: [authGuard, roleGuard('Admin')]
+  },
+  {
+    path: 'admin/surahs',
+    loadComponent: () => import('./admin/admin-surahs.component').then(m => m.AdminSurahsComponent),
+    canActivate: [authGuard, roleGuard('Admin')]
+  },
+  {
+    path: 'admin/surahs/:surahId/ayahs',
+    loadComponent: () => import('./admin/admin-ayahs.component').then(m => m.AdminAyahsComponent),
+    canActivate: [authGuard, roleGuard('Admin')]
+  },
+  {
+    path: 'admin/words',
+    loadComponent: () => import('./admin/admin-words.component').then(m => m.AdminWordsComponent),
+    canActivate: [authGuard, roleGuard('Admin')]
+  },
 ];
